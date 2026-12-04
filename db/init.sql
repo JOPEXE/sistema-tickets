@@ -39,6 +39,7 @@ CREATE TABLE guide_steps (
 CREATE TABLE tickets (
   id SERIAL PRIMARY KEY,
   code VARCHAR(12) UNIQUE,
+  idempotency_key VARCHAR(64) UNIQUE,  -- evita duplicar el ticket si el cliente reintenta
   requester_id INT NOT NULL REFERENCES users(id),
   agent_id INT REFERENCES users(id),
   department_id INT NOT NULL REFERENCES departments(id),
