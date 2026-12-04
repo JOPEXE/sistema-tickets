@@ -7,6 +7,7 @@ import authRoutes from './routes/auth.js';
 import catalogRoutes from './routes/catalog.js';
 import ticketRoutes from './routes/tickets.js';
 import interactionRoutes from './routes/interactions.js';
+import { ticketExtras, attachmentRoutes } from './routes/ticketExtras.js';
 import agentRoutes from './routes/agents.js';
 import resourceRoutes from './routes/resources.js';
 
@@ -17,7 +18,9 @@ app.use(express.json({ limit: '10kb' }));
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/catalog', requireAuth, catalogRoutes);
+app.use('/api/tickets', requireAuth, ticketExtras);
 app.use('/api/tickets', requireAuth, ticketRoutes);
+app.use('/api/attachments', requireAuth, attachmentRoutes);
 app.use('/api/agents', requireAuth, requireRole('administrador'), agentRoutes);
 app.use('/api/interactions', requireAuth, interactionRoutes);
 app.use('/api/resources', requireAuth, resourceRoutes);

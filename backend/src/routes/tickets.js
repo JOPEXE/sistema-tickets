@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { requireRole, wrap } from '../middleware/auth.js';
-import { FINAL, HttpError, loadTicket, transition } from '../services/ticketState.js';
+import { FINAL, HttpError, allowedActions, loadTicket, transition } from '../services/ticketState.js';
 
 const r = Router();
 const TYPES = ['Incidencia', 'Solicitud de servicio'];
@@ -170,8 +170,16 @@ r.get('/:id', wrap(async (req, res) => {
   const h = await pool.query(
     `SELECT h.id, h.from_status AS "fromStatus", h.to_status AS "toStatus", h.note, h.created_at AS "createdAt", u.name AS "changedBy"
      FROM ticket_history h JOIN users u ON u.id = h.changed_by WHERE h.ticket_id = $1 ORDER BY h.created_at, h.id`, [id]);
+  const m = await pool.query(
+    `SELECT m.id, m.body, m.created_at AS "createdAt", u.name AS author, u.role AS "authorRole"
+     FROM ticket_messages m JOIN users u ON u.id = m.author_id WHERE m.ticket_id = $1 ORDER BY m.created_at, m.id`, [id]);
+  const at = await pool.query(
+    `SELECT a.id, a.original_name AS name, a.mime_type AS "mimeType", a.size_bytes AS size, a.created_at AS "createdAt", u.name AS "uploadedBy"
+     FROM ticket_attachments a JOIN users u ON u.id = a.uploaded_by WHERE a.ticket_id = $1 ORDER BY a.id`, [id]);
+  const f = await pool.query('SELECT bot_score AS "botScore", agent_score AS "agentScore", comment, created_at AS "createdAt" FROM feedback WHERE ticket_id = $1', [id]);
+  const actions = allowedActions(t, { id: uid, role }, !!f.rows[0]);
   delete t.requester_id; delete t.agent_id;
-  res.json({ ...t, history: h.rows });
+  res.json({ ...t, history: h.rows, messages: m.rows, attachments: at.rows, feedback: f.rows[0] || null, allowedActions: actions });
 }));
 
 export default r;
