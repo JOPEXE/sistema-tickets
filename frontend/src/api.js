@@ -24,3 +24,26 @@ export async function openProtected(url) {
   if (!res.ok) throw new Error('No se pudo abrir el documento');
   window.open(URL.createObjectURL(await res.blob()), '_blank');
 }
+
+// Sube un archivo (multipart) al ticket; el navegador define el Content-Type
+export async function uploadFile(path, file) {
+  const s = getSession();
+  const fd = new FormData();
+  fd.append('file', file);
+  const res = await fetch(BASE + path, { method: 'POST', headers: s ? { Authorization: 'Bearer ' + s.token } : {}, body: fd });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && s) { setSession(null); window.dispatchEvent(new Event('sts-logout')); }
+  if (!res.ok) throw new Error(data.error || 'No se pudo subir el archivo');
+  return data;
+}
+
+// Descarga un adjunto protegido (con token) y lo guarda con su nombre original
+export async function downloadProtected(path, name) {
+  const s = getSession();
+  const res = await fetch(BASE + path, { headers: s ? { Authorization: 'Bearer ' + s.token } : {} });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'No se pudo descargar el archivo');
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

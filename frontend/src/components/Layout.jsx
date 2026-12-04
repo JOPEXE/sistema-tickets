@@ -29,7 +29,7 @@ export default function Layout({ children }) {
         </div>
       </aside>
       <main className="flex-1 bg-slate-100 p-4 sm:p-8">
-        <div className="mx-auto max-w-4xl">{children}</div>
+        <div className="mx-auto max-w-6xl">{children}</div>
       </main>
     </div>
   );
