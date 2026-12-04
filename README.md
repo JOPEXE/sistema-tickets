@@ -22,8 +22,8 @@ Para reiniciar los datos: `docker compose down -v`.
 
 ## Estado de las etapas
 - [x] Etapa 1 `feat/base-datos-auth`: esquema completo, login y roles (RF01, RF02), historial en BD (base de RF15).
-- [ ] Etapa 2 `feat/asistente-tickets`: asistente y creación de tickets.
-- [ ] Etapa 3 `feat/atencion-indicadores`: atención, mensajes, adjuntos, indicadores.
+- [x] Etapa 2 `feat/asistente-tickets`: asistente y creación de tickets.
+- [x] Etapa 3 `feat/atencion-indicadores`: asignación, atención por estados, mensajes, adjuntos, valoración e indicadores (RF10–RF17).
 - [ ] Etapa 4 `docs/manual`: manual de uso.
 
 ## Desarrollo sin Docker

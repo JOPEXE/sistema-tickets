@@ -3,12 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { StatusBadge, PriorityBadge, fmtDate } from '../components/StatusBadge.jsx';
-import Placeholder from './Placeholder.jsx';
+import AgenteTickets from './AgenteTickets.jsx';
 
 // RF09: el solicitante ve solo sus tickets
 export default function MisTickets() {
   const { user } = useAuth();
-  if (user.role !== 'solicitante') return <Placeholder title="Mis tickets" />;
+  if (user.role === 'agente') return <AgenteTickets />;
   return <Lista />;
 }
 

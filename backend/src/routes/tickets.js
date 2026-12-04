@@ -115,8 +115,10 @@ r.get('/', requireRole('administrador'), wrap(async (req, res) => {
 r.get('/assigned', requireRole('agente'), wrap(async (req, res) => {
   const { rows } = await pool.query(
     `SELECT t.id, t.code, t.status, t.priority, t.created_at AS "createdAt", t.updated_at AS "updatedAt",
-       t.resolved_at AS "resolvedAt", COALESCE(tp.title, 'Mi problema no aparece') AS topic, d.name AS department
+       t.resolved_at AS "resolvedAt", COALESCE(tp.title, 'Mi problema no aparece') AS topic, d.name AS department,
+       f.agent_score AS "agentScore"
      FROM tickets t JOIN departments d ON d.id = t.department_id LEFT JOIN topics tp ON tp.id = t.topic_id
+     LEFT JOIN feedback f ON f.ticket_id = t.id
      WHERE t.agent_id = $1 ORDER BY (t.priority = 'Crítica') DESC, t.updated_at DESC, t.id DESC`, [req.user.id]);
   res.json(rows);
 }));
