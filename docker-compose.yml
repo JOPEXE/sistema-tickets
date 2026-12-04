@@ -9,18 +9,24 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U soporte"]
+      test: ["CMD-SHELL", "pg_isready -U soporte -d soporte"]
       interval: 5s
+      timeout: 5s
       retries: 10
+    restart: unless-stopped
 
   backend:
     build: ./backend
     environment:
       DATABASE_URL: postgres://soporte:${POSTGRES_PASSWORD:-soporte123}@db:5432/soporte
       JWT_SECRET: ${JWT_SECRET:-cambia-esto-en-produccion}
+      PORT: "3000"
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
 
   frontend:
     build: ./frontend
@@ -28,6 +34,8 @@ services:
       - "8080:80"
     depends_on:
       - backend
+    restart: unless-stopped
 
 volumes:
   pgdata:
+  uploads:
