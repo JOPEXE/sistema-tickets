@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { requireRole, wrap } from '../middleware/auth.js';
+import { FINAL, HttpError, loadTicket, transition } from '../services/ticketState.js';
 
 const r = Router();
 const TYPES = ['Incidencia', 'Solicitud de servicio'];
@@ -83,13 +84,71 @@ r.post('/', requireRole('solicitante'), wrap(async (req, res) => {
   } finally { c.release(); }
 }));
 
-// Listado por rol (agente y administrador lo usan en la etapa 3)
-r.get('/', requireRole('solicitante', 'agente', 'administrador'), wrap(async (req, res) => {
-  const { id, role } = req.user;
-  const where = role === 'solicitante' ? 'WHERE t.requester_id = $1' : role === 'agente' ? 'WHERE t.agent_id = $1' : '';
-  const { rows } = await pool.query(`${LIST_SQL} ${where} ORDER BY (t.priority = 'Crítica') DESC, t.id DESC`, where ? [id] : []);
+const STATUSES = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado', 'Cancelado'];
+const ORDER = "ORDER BY (t.priority = 'Crítica') DESC, t.created_at ASC, t.id ASC";
+
+// RF10: el administrador ve todos los tickets (críticos primero, luego los más antiguos)
+r.get('/', requireRole('administrador'), wrap(async (req, res) => {
+  const where = [], args = [];
+  if (req.query.status) {
+    if (!STATUSES.includes(req.query.status)) return bad(res, 'Estado inválido');
+    args.push(req.query.status); where.push(`t.status = $${args.length}`);
+  }
+  if (req.query.departmentId) {
+    const d = Number(req.query.departmentId);
+    if (!Number.isInteger(d)) return bad(res, 'Área inválida');
+    args.push(d); where.push(`t.department_id = $${args.length}`);
+  }
+  if (req.query.unassigned === '1') where.push('t.agent_id IS NULL');
+  const { rows } = await pool.query(
+    `SELECT t.id, t.code, t.status, t.priority, t.request_type AS "requestType", t.description,
+       t.created_at AS "createdAt", t.updated_at AS "updatedAt", t.department_id AS "departmentId",
+       COALESCE(tp.title, 'Mi problema no aparece') AS topic, d.name AS department,
+       t.agent_id AS "agentId", a.name AS agent, u.name AS requester
+     FROM tickets t JOIN departments d ON d.id = t.department_id JOIN users u ON u.id = t.requester_id
+     LEFT JOIN topics tp ON tp.id = t.topic_id LEFT JOIN users a ON a.id = t.agent_id
+     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ${ORDER}`, args);
   res.json(rows);
 }));
+
+// RF11: el agente ve solo los tickets que tiene asignados, críticos primero
+r.get('/assigned', requireRole('agente'), wrap(async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT t.id, t.code, t.status, t.priority, t.created_at AS "createdAt", t.updated_at AS "updatedAt",
+       t.resolved_at AS "resolvedAt", COALESCE(tp.title, 'Mi problema no aparece') AS topic, d.name AS department
+     FROM tickets t JOIN departments d ON d.id = t.department_id LEFT JOIN topics tp ON tp.id = t.topic_id
+     WHERE t.agent_id = $1 ORDER BY (t.priority = 'Crítica') DESC, t.updated_at DESC, t.id DESC`, [req.user.id]);
+  res.json(rows);
+}));
+
+// RF10: asignación manual de agente (el estado no cambia; queda nota en el historial)
+r.patch('/:id/assign', requireRole('administrador'), wrap(async (req, res) => {
+  const agentId = Number(req.body?.agentId);
+  if (!Number.isInteger(agentId)) return bad(res, 'Elige un agente');
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    const t = await loadTicket(Number(req.params.id), c, true);
+    if (FINAL.includes(t.status)) throw new HttpError(409, `No se puede asignar un ticket ${t.status.toLowerCase()}`);
+    const a = await c.query("SELECT name FROM users WHERE id = $1 AND role = 'agente' AND is_active", [agentId]);
+    if (!a.rows[0]) throw new HttpError(400, 'El agente no existe o está inactivo');
+    await c.query('UPDATE tickets SET agent_id = $2, updated_at = now() WHERE id = $1', [t.id, agentId]);
+    await c.query('INSERT INTO ticket_history(ticket_id, from_status, to_status, changed_by, note) VALUES ($1,$2,$2,$3,$4)',
+      [t.id, t.status, req.user.id, 'Asignado a ' + a.rows[0].name]);
+    await c.query('COMMIT');
+    res.json({ ok: true, agent: a.rows[0].name });
+  } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+}));
+
+// RF11 y RF14: transiciones del flujo fijo (permisos y estado se validan en ticketState)
+const act = (action, role) => [requireRole(role), wrap(async (req, res) => {
+  const status = await transition(Number(req.params.id), action, req.user, req.body);
+  res.json({ ok: true, status });
+})];
+r.post('/:id/start', ...act('start', 'agente'));
+r.post('/:id/resolve', ...act('resolve', 'agente'));
+r.post('/:id/confirm', ...act('confirm', 'solicitante'));
+r.post('/:id/cancel', ...act('cancel', 'solicitante'));
 
 // Detalle: solicitante dueño, agente asignado o administrador
 r.get('/:id', wrap(async (req, res) => {
