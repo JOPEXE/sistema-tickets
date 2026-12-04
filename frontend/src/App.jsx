@@ -3,6 +3,8 @@ import { AuthProvider, HOME, useAuth } from './auth.jsx';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
 import Consulta from './pages/Consulta.jsx';
+import MisTickets from './pages/MisTickets.jsx';
+import TicketDetalle from './pages/TicketDetalle.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 
 // Protege una ruta por rol; si no corresponde, redirige al inicio del rol (o al login)
@@ -26,7 +28,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/consulta" element={page(['solicitante'], <Consulta />)} />
-        <Route path="/mis-tickets" element={page(['solicitante', 'agente'], <Placeholder title="Mis tickets" />)} />
+        <Route path="/mis-tickets" element={page(['solicitante', 'agente'], <MisTickets />)} />
+        <Route path="/tickets/:id" element={page(['solicitante', 'agente', 'administrador'], <TicketDetalle />)} />
         <Route path="/admin/tickets" element={page(['administrador'], <Placeholder title="Tickets" />)} />
         <Route path="/admin/indicadores" element={page(['administrador'], <Placeholder title="Indicadores" />)} />
         <Route path="*" element={<Root />} />

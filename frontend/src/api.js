@@ -3,11 +3,11 @@ const KEY = 'sts_session';
 export const getSession = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 export const setSession = s => (s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY));
 
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, { method = 'GET', body, headers } = {}) {
   const s = getSession();
   const res = await fetch(BASE + path, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: 'Bearer ' + s.token } : {}) },
+    headers: { 'Content-Type': 'application/json', ...(s ? { Authorization: 'Bearer ' + s.token } : {}), ...headers },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
@@ -15,4 +15,12 @@ export async function api(path, { method = 'GET', body } = {}) {
   if (res.status === 401 && s) { setSession(null); window.dispatchEvent(new Event('sts-logout')); }
   if (!res.ok) throw new Error(data.error || 'Error de servidor');
   return data;
+}
+
+// Descarga un archivo protegido con el token y lo abre como blob en una pestaña nueva
+export async function openProtected(url) {
+  const s = getSession();
+  const res = await fetch(url, { headers: s ? { Authorization: 'Bearer ' + s.token } : {} });
+  if (!res.ok) throw new Error('No se pudo abrir el documento');
+  window.open(URL.createObjectURL(await res.blob()), '_blank');
 }
