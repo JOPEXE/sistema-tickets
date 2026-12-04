@@ -1,3 +1,6 @@
 node_modules
 dist
 .env
+uploads
+*.log
+.claude/settings.local.json

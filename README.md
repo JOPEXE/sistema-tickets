@@ -1,35 +1,32 @@
-# Sistema de tickets de soporte
+# SistemaDeSoporte – MVP
 
-Stack: React + Tailwind CSS · Node.js (Express) · PostgreSQL · Docker.
+Sistema web de autogestión y tickets de soporte (React + Tailwind · Node/Express · PostgreSQL · Docker). Especificación completa en `CLAUDE.md`.
 
 ## Ejecutar con Docker
 ```bash
-docker compose up --build
+cp .env.example .env     # cambia POSTGRES_PASSWORD y JWT_SECRET
+docker compose up -d --build
 ```
-Abre http://localhost:8080 — cuentas de prueba: `usuario / 1234` y `admin / admin`
-(se crean al primer arranque, con contraseñas encriptadas con bcrypt).
-Para producción define `JWT_SECRET` y `POSTGRES_PASSWORD` en un archivo `.env`.
+Abre http://localhost:8080. Solo se publica el frontend; `/api` se redirige al backend y la base de datos no se expone.
+Para reiniciar los datos: `docker compose down -v`.
 
-## Ejecutar sin Docker (desarrollo)
-1. PostgreSQL local con una base `soporte`; carga `db/init.sql`.
-2. `cd backend && npm install && DATABASE_URL=postgres://usuario:clave@localhost:5432/soporte npm run dev`
-3. `cd frontend && npm install && npm run dev` → http://localhost:5173
+## Cuentas de prueba (contraseña `Demo1234`)
+| Correo | Rol | Departamento |
+|---|---|---|
+| admin@demo.cl | administrador | TI |
+| agente1@demo.cl | agente | TI |
+| agente2@demo.cl | agente | Finanzas |
+| maria@demo.cl | solicitante | Finanzas |
+| pedro@demo.cl | solicitante | TI |
+| ana@demo.cl | solicitante | Recursos Humanos |
 
-## API
-| Método | Ruta | Acceso | Requerimiento |
-|---|---|---|---|
-| POST | /api/auth/login | público | RF01 |
-| GET | /api/catalog | sesión | RF02, RF03 |
-| POST | /api/interactions/resolved | sesión | trazabilidad |
-| POST | /api/tickets | sesión | RF04 |
-| GET | /api/tickets | sesión (admin ve todos) | RF05 |
-| PATCH | /api/tickets/:id | admin | RF05 |
-| GET | /api/interactions | admin | trazabilidad |
+## Estado de las etapas
+- [x] Etapa 1 `feat/base-datos-auth`: esquema completo, login y roles (RF01, RF02), historial en BD (base de RF15).
+- [x] Etapa 2 `feat/asistente-tickets`: asistente y creación de tickets.
+- [x] Etapa 3 `feat/atencion-indicadores`: asignación, atención por estados, mensajes, adjuntos, valoración e indicadores (RF10–RF17).
+- [ ] Etapa 4 `docs/manual`: manual de uso.
 
-## Despliegue (Render / Railway)
-Crea un servicio PostgreSQL, ejecuta `db/init.sql` en él, y despliega `backend` y `frontend` como servicios Docker.
-Backend: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (URL del frontend) y `DB_SSL=true` si el proveedor lo exige.
-Frontend: construye con `VITE_API_URL` apuntando a la URL del backend (`.../api`).
-
-## Estructura
-`db/init.sql` esquema y catálogo · `backend/src` API · `frontend/src` interfaz (Chat, Panel, Log).
+## Desarrollo sin Docker
+1. PostgreSQL con una base `soporte`; carga `db/init.sql`.
+2. `cd backend && npm ci && DATABASE_URL=postgres://usuario:clave@localhost:5432/soporte npm run dev`
+3. `cd frontend && npm ci && npm run dev` → http://localhost:5173
