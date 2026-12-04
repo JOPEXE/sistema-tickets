@@ -10,6 +10,8 @@ docker compose up -d --build
 Abre http://localhost:8080. Solo se publica el frontend; `/api` se redirige al backend y la base de datos no se expone.
 Para reiniciar los datos: `docker compose down -v`.
 
+Si no defines `JWT_SECRET` en `.env`, el backend genera una clave aleatoria en cada arranque: es segura, pero al reiniciar el backend se cierran las sesiones. Define `JWT_SECRET` y `POSTGRES_PASSWORD` para uso real.
+
 ## Cuentas de prueba (contraseña `Demo1234`)
 | Correo | Rol | Departamento |
 |---|---|---|
