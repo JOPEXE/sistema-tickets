@@ -11,7 +11,8 @@ export async function api(path, { method = 'GET', body } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && s) { setSession(null); window.location.reload(); }
+  // Sesión vencida: se cierra la sesión (el login propio responde 401 sin sesión previa)
+  if (res.status === 401 && s) { setSession(null); window.dispatchEvent(new Event('sts-logout')); }
   if (!res.ok) throw new Error(data.error || 'Error de servidor');
   return data;
 }
