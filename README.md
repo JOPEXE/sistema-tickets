@@ -34,6 +34,8 @@ Proyecto de especialidad AIEP (Joaquín Nahuelpi y Joaquín Peña). Demostració
 
 La primera vez demora unos minutos porque construye las imágenes. Para ver si todo quedó arriba: `docker compose ps`.
 
+Si no defines `JWT_SECRET` en `.env`, el backend genera una clave aleatoria en cada arranque: es segura, pero al reiniciar el backend se cierran las sesiones. Define `JWT_SECRET` y `POSTGRES_PASSWORD` para uso real.
+
 ## Cuentas de prueba
 Todas usan la contraseña `Demo1234`.
 
@@ -149,3 +151,6 @@ Abierto ──> En proceso ──> Resuelto ──> Cerrado
 | 2 | `feat/asistente-tickets` | Asistente de autogestión, derivación y creación de tickets (RF03–RF09) |
 | 3 | `feat/atencion-indicadores` | Asignación, flujo de estados, mensajes, adjuntos, valoración e indicadores (RF10–RF17) |
 | 4 | `docs/manual` | Documentación: README, manuales y plan de pruebas |
+
+## Pendientes conocidos
+`npm audit` del frontend marca 4 vulnerabilidades (2 moderadas, 2 altas) que solo se corrigen con saltos de versión mayor: `vite` 5 a 8 y `react-router-dom` 6 a 7. Las de `vite`/`esbuild` afectan al servidor de desarrollo, que no se usa en Docker. Las de `react-router` se pueden aprovechar muy poco, porque la app solo navega a rutas fijas y a `/tickets/<número>`. Se dejan para después de la demostración para no arriesgar la compilación.

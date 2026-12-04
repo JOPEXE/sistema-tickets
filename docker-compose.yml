@@ -19,7 +19,7 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgres://soporte:${POSTGRES_PASSWORD:-soporte123}@db:5432/soporte
-      JWT_SECRET: ${JWT_SECRET:-cambia-esto-en-produccion}
+      JWT_SECRET: ${JWT_SECRET:-}
       PORT: "3000"
     volumes:
       - uploads:/app/uploads

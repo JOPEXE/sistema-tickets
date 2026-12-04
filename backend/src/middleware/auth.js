@@ -1,6 +1,9 @@
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 
-export const SECRET = process.env.JWT_SECRET || 'dev-secret-cambiar';
+// Sin JWT_SECRET se usa una clave aleatoria por arranque: nadie puede adivinarla, pero al reiniciar el backend se cierran las sesiones.
+export const SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
+if (!process.env.JWT_SECRET) console.warn('JWT_SECRET no definido: se usa una clave aleatoria (las sesiones se cierran al reiniciar). Define JWT_SECRET en .env.');
 
 export function requireAuth(req, res, next) {
   try {
