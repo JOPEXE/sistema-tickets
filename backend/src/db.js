@@ -6,7 +6,17 @@ export const pool = new pg.Pool({
   ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 });
 
-// Espera a PostgreSQL y crea los usuarios de prueba (contraseñas con bcrypt) si no existen.
+const DEMO_PASSWORD = 'Demo1234';
+const DEMO_USERS = [
+  ['Administrador del Sistema', 'admin@demo.cl', 'administrador', 'TI'],
+  ['Carlos Muñoz', 'agente1@demo.cl', 'agente', 'TI'],
+  ['Camila Fuentes', 'agente2@demo.cl', 'agente', 'Finanzas'],
+  ['María Soto', 'maria@demo.cl', 'solicitante', 'Finanzas'],
+  ['Pedro Rojas', 'pedro@demo.cl', 'solicitante', 'TI'],
+  ['Ana Pérez', 'ana@demo.cl', 'solicitante', 'Recursos Humanos'],
+];
+
+// Espera a PostgreSQL y crea las cuentas de prueba (bcrypt) si la tabla users está vacía.
 export async function init() {
   for (let i = 0; i < 20; i++) {
     try { await pool.query('SELECT 1'); break; }
@@ -14,9 +24,12 @@ export async function init() {
   }
   const { rows } = await pool.query('SELECT count(*)::int AS n FROM users');
   if (rows[0].n === 0) {
-    for (const [u, p, r] of [['usuario', '1234', 'usuario'], ['admin', 'admin', 'admin']]) {
-      await pool.query('INSERT INTO users(username, password_hash, role) VALUES ($1,$2,$3)', [u, await bcrypt.hash(p, 10), r]);
+    const hash = await bcrypt.hash(DEMO_PASSWORD, 10);
+    for (const [name, email, role, dept] of DEMO_USERS) {
+      await pool.query(
+        'INSERT INTO users(name, email, password_hash, role, department_id) VALUES ($1,$2,$3,$4,(SELECT id FROM departments WHERE name = $5))',
+        [name, email, hash, role, dept]);
     }
-    console.log('Usuarios de prueba creados: usuario/1234 y admin/admin');
+    console.log('Cuentas de prueba creadas (contraseña Demo1234)');
   }
 }
