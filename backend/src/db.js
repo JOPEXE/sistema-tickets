@@ -1,8 +1,10 @@
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
 
+if (!process.env.DATABASE_URL) throw new Error('Falta DATABASE_URL (ver README)');
+
 export const pool = new pg.Pool({
-  connectionString: process.env.DATABASE_URL || 'postgres://soporte:soporte123@localhost:5432/soporte',
+  connectionString: process.env.DATABASE_URL,
   ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 });
 
