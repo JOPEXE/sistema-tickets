@@ -27,6 +27,22 @@ Pruebas funcionales del MVP, hechas por el equipo durante el desarrollo, con la 
 | CP21 | RF17 | Entrar a Indicadores como administrador | Muestra % autogestión, tickets por estado, tiempo promedio y valoración, por departamento y total | Aprobado |
 | CP22 | RF02 | Abrir la aplicación en un celular (o vista móvil del navegador) | El menú se abre con el botón Menú y las pantallas se ven sin desbordar | Aprobado |
 
+## Pruebas automatizadas
+Además de las pruebas manuales anteriores, el backend tiene pruebas automatizadas con Jest y Supertest (ver [pruebas automatizadas](pruebas-automatizadas.md) para ejecutarlas). Relación entre archivos de prueba, requerimientos y casos manuales:
+
+| Archivo (`backend/tests/`) | RF cubiertos | Casos manuales relacionados |
+|---|---|---|
+| `unit/ticketState.test.js` | RF11, RF14, RF15 (tabla de transiciones y permisos por rol) | CP13, CP14, CP19 |
+| `integration/auth.test.js` | RF01, RF02 | CP01, CP02, CP04 |
+| `integration/assistant.test.js` | RF03, RF05, RF06 | CP05, CP06 |
+| `integration/tickets.test.js` | RF06, RF07, RF08, RF09, RF10 | CP07, CP09, CP10, CP11, CP12 |
+| `integration/flow.test.js` | RF11, RF14, RF15, RF16 | CP13, CP14, CP19, CP20 |
+| `integration/messages.test.js` | RF12 | CP15 |
+| `integration/attachments.test.js` | RF13 | CP16, CP17, CP18 |
+| `integration/metrics.test.js` | RF17 | CP21 |
+
+RF04 (botones del asistente) solo se prueba a mano (CP05), igual que CP03 y CP22.
+
 ## Verificación por API (4 de diciembre de 2026)
 Para dejar evidencia de lo que se puede comprobar sin navegador, estos casos se ejecutaron contra la API real (`http://localhost:8080`, con los datos de demostración): **21 comprobaciones aprobadas y ninguna con falla**. Lo que depende de la pantalla queda como pendiente en el navegador. La tabla de arriba no se modificó y los casos que dependen del navegador no se repitieron en esta verificación.
 
