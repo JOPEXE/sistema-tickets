@@ -74,13 +74,13 @@ describeDb('Integración: autenticación y roles (RF01, RF02)', () => {
   describe('control de rol en el backend (RF02)', () => {
     test('agente no puede crear tickets (403)', async () => {
       const res = await api.post('/api/tickets').set(s.agente1.auth)
-        .send({ departmentId: 1, description: 'x', requestType: 'Incidencia', priority: 'Normal' });
+        .send({ departmentId: 1, description: 'x', requestType: 'Incidencia', priority: 'Media' });
       expect(res.status).toBe(403);
     });
 
     test('administrador no puede crear tickets (403)', async () => {
       const res = await api.post('/api/tickets').set(s.admin.auth)
-        .send({ departmentId: 1, description: 'x', requestType: 'Incidencia', priority: 'Normal' });
+        .send({ departmentId: 1, description: 'x', requestType: 'Incidencia', priority: 'Media' });
       expect(res.status).toBe(403);
     });
 

@@ -45,7 +45,7 @@ Entra como **María Soto**. Llegas a **Nueva consulta**. El departamento propio,
 
 ## 2. Administrador: asignar (2 min)
 Entra como **admin@demo.cl**. Llegas a **Tickets**.
-1. Los críticos salen primero, y dentro de ellos los más antiguos. Por eso TCK-0005, TCK-0001 y TCK-0009 ya están arriba, y TCK-0013 aparece después con ellos, «Sin asignar» y «Abierto» hace un momento.
+1. La lista va por prioridad (Crítica, Alta, Media y Baja) y, dentro de cada nivel, los más antiguos primero. Por eso TCK-0005, TCK-0001 y TCK-0009 ya están arriba, y TCK-0013 aparece después con ellos, «Sin asignar» y «Abierto» hace un momento. Más abajo se ven las Altas (TCK-0006 y TCK-0012), las Medias y las Bajas.
 2. Presiona **Críticos** y luego **Sin asignar** para mostrar los filtros (con «Sin asignar» quedan TCK-0009 y TCK-0013, entre otros). También está la lista «Todos los departamentos».
 3. En TCK-0013 elige **Carlos Muñoz · TI** en «Elige un agente» y presiona **Asignar**. Cierra sesión.
 

@@ -151,7 +151,7 @@ function Derivation({ dept, topic, guidance, onCreated, onCancel }) {
   const [dups, setDups] = useState([]);
   const [description, setDescription] = useState('');
   const [requestType, setRequestType] = useState('Incidencia');
-  const [priority, setPriority] = useState(critical ? 'Crítica' : 'Normal');
+  const [priority, setPriority] = useState(critical ? 'Crítica' : 'Media');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -197,7 +197,7 @@ function Derivation({ dept, topic, guidance, onCreated, onCancel }) {
           </select></label>
         <label className="block"><span className="font-semibold">Prioridad</span>
           <select className="input mt-1" value={priority} disabled={critical} onChange={e => setPriority(e.target.value)}>
-            <option>Normal</option><option>Crítica</option>
+            <option>Baja</option><option>Media</option><option>Alta</option><option>Crítica</option>
           </select>
           {critical && <span className="text-xs text-slate-500">Los temas críticos siempre tienen prioridad Crítica.</span>}</label>
       </div>

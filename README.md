@@ -7,7 +7,7 @@ Proyecto de especialidad AIEP (Joaquín Nahuelpi y Joaquín Peña). Demostració
 ## Funciones
 - **Solicitante:** asistente de autogestión por departamento (texto, guía paso a paso o PDF); si no resuelve la duda, lo deriva y crea un ticket. Puede seguir sus tickets, escribir mensajes, adjuntar archivos, confirmar la solución y valorar la atención.
 - **Agente:** ve solo los tickets que le asignaron, los avanza (Abierto → En proceso → Resuelto) y escribe la solución.
-- **Administrador:** ve todos los tickets con los críticos primero, asigna agentes y revisa indicadores por departamento (autogestión, tickets por estado, tiempo de resolución y valoración).
+- **Administrador:** ve todos los tickets por prioridad (Crítica, Alta, Media y Baja), asigna agentes y revisa indicadores por departamento (autogestión, tickets por estado, tiempo de resolución y valoración).
 
 ## Stack
 - Frontend: React + Vite + Tailwind CSS + React Router (servido con nginx).

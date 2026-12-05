@@ -47,7 +47,7 @@ CREATE TABLE tickets (
   guidance_received TEXT,
   description TEXT NOT NULL,
   request_type VARCHAR(25) NOT NULL CHECK (request_type IN ('Incidencia','Solicitud de servicio')),
-  priority VARCHAR(10) NOT NULL DEFAULT 'Normal' CHECK (priority IN ('Normal','Crítica')),
+  priority VARCHAR(10) NOT NULL DEFAULT 'Media' CHECK (priority IN ('Baja','Media','Alta','Crítica')),
   status VARCHAR(12) NOT NULL DEFAULT 'Abierto' CHECK (status IN ('Abierto','En proceso','Resuelto','Cerrado','Cancelado')),
   solution TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
