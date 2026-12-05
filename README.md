@@ -92,7 +92,7 @@ SistemaDeSoporte/
 │   └── src/
 │       ├── pages/          pantallas
 │       └── components/     menú lateral y componentes comunes
-└── docs/                   manual de usuario, manual técnico y plan de pruebas
+└── docs/                   manual de usuario, manual técnico, plan de pruebas y pruebas automatizadas
 ```
 
 ## API
@@ -184,6 +184,11 @@ Limitaciones conocidas, porque es un proyecto de demostración:
 | 2 | `feat/asistente-tickets` | Asistente de autogestión, derivación y creación de tickets (RF03–RF09) |
 | 3 | `feat/atencion-indicadores` | Asignación, flujo de estados, mensajes, adjuntos, valoración e indicadores (RF10–RF17) |
 | 4 | `docs/manual` | Documentación: README, manuales y plan de pruebas |
+| 5 | `fix/endurecimiento-seguridad` | Límite de intentos de login, JWT fijo, CORS cerrado, cabeceras de seguridad y backend sin root en Docker |
+| 6 | `chore/react-router-7` | Actualización de react-router-dom a la versión 7 |
+| 7 | `docs/portafolio` | Licencia MIT, presentación del proyecto y medidas de seguridad en el README |
+| 8 | `docs/demo` | Datos de demostración y guion de la demostración |
+| 9 | `test/jest` | Pruebas automatizadas con Jest y Supertest |
 
 ## Pendientes conocidos
 `npm audit` del frontend marca 2 vulnerabilidades: una alta en `vite` y una moderada en `esbuild`. Todas afectan al servidor de desarrollo, que no se usa en Docker (`vite` solo compila y la imagen final es nginx con archivos estáticos). Corregirlas exige pasar `vite` de la 5 a la 8, un salto mayor que no se justifica para este proyecto.
