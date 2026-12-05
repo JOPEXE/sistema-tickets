@@ -4,6 +4,11 @@ Sistema web de autogestión y tickets de soporte para trabajadores internos de u
 
 Proyecto de especialidad AIEP (Joaquín Nahuelpi y Joaquín Peña). Demostración: 16 de diciembre de 2026. El alcance completo está en `CLAUDE.md`.
 
+## Funciones
+- **Solicitante:** asistente de autogestión por departamento (texto, guía paso a paso o PDF); si no resuelve la duda, lo deriva y crea un ticket. Puede seguir sus tickets, escribir mensajes, adjuntar archivos, confirmar la solución y valorar la atención.
+- **Agente:** ve solo los tickets que le asignaron, los avanza (Abierto → En proceso → Resuelto) y escribe la solución.
+- **Administrador:** ve todos los tickets con los críticos primero, asigna agentes y revisa indicadores por departamento (autogestión, tickets por estado, tiempo de resolución y valoración).
+
 ## Stack
 - Frontend: React + Vite + Tailwind CSS + React Router (servido con nginx).
 - Backend: Node.js + Express (API REST bajo `/api`), `pg`, `bcryptjs`, `jsonwebtoken`, `multer`, `dotenv`.
@@ -55,6 +60,8 @@ docker compose down -v
 docker compose up -d --build
 ```
 Para apagar sin borrar datos: `docker compose down`.
+
+Si el login queda bloqueado por demasiados intentos fallidos, espera 15 minutos o ejecuta `docker compose restart backend`.
 
 ## Estructura de carpetas
 ```
@@ -139,6 +146,22 @@ Abierto ──> En proceso ──> Resuelto ──> Cerrado
 - Abierto a Cancelado: lo hace el solicitante.
 - No se permite ningún otro cambio. Cada cambio queda en el historial con fecha, hora y responsable.
 
+## Seguridad
+Medidas aplicadas:
+- Contraseñas con bcrypt y sesión con JWT (HS256, 8 horas). Sin `JWT_SECRET` se usa una clave aleatoria en cada arranque.
+- Permisos por rol verificados siempre en el backend, y comprobación de que el ticket o el adjunto pertenece al usuario.
+- Límite de 8 intentos fallidos de login por IP cada 15 minutos (error 429). El login tarda lo mismo exista o no el correo.
+- Consultas SQL parametrizadas y entradas validadas con tamaño máximo.
+- Adjuntos validados por extensión, tipo MIME y contenido real del archivo (png, jpg o pdf, hasta 5 MB), guardados con nombre aleatorio y entregados solo a quienes participan en el ticket.
+- nginx con cabeceras de seguridad (CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy`), sin mostrar su versión y sin CORS abierto.
+- Backend en Docker sin root, sin capacidades extra y con `no-new-privileges`. La base de datos no se expone fuera de Docker.
+- Los secretos van en `.env`, que no se sube al repositorio.
+
+Limitaciones conocidas, porque es un proyecto de demostración:
+- Las cuentas de prueba y la contraseña de Postgres por defecto (`soporte123`) son datos de demostración.
+- El token de sesión se guarda en `localStorage`; la CSP y la ausencia de HTML inyectado reducen el riesgo de XSS.
+- No hay pantalla para desactivar usuarios, así que el estado de la cuenta se revisa solo al iniciar sesión.
+
 ## Documentación
 - [Manual de usuario](docs/manual-usuario.md)
 - [Manual técnico](docs/manual-tecnico.md)
@@ -153,4 +176,7 @@ Abierto ──> En proceso ──> Resuelto ──> Cerrado
 | 4 | `docs/manual` | Documentación: README, manuales y plan de pruebas |
 
 ## Pendientes conocidos
-`npm audit` del frontend marca 4 vulnerabilidades (2 moderadas, 2 altas) que solo se corrigen con saltos de versión mayor: `vite` 5 a 8 y `react-router-dom` 6 a 7. Las de `vite`/`esbuild` afectan al servidor de desarrollo, que no se usa en Docker. Las de `react-router` se pueden aprovechar muy poco, porque la app solo navega a rutas fijas y a `/tickets/<número>`. Se dejan para después de la demostración para no arriesgar la compilación.
+`npm audit` del frontend marca 2 vulnerabilidades: una alta en `vite` y una moderada en `esbuild`. Todas afectan al servidor de desarrollo, que no se usa en Docker (`vite` solo compila y la imagen final es nginx con archivos estáticos). Corregirlas exige pasar `vite` de la 5 a la 8, un salto mayor que no se justifica para este proyecto.
+
+## Licencia
+MIT. Ver [LICENSE](LICENSE).
