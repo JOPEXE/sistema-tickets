@@ -44,9 +44,9 @@ const TICKETS = [
     desc: 'Pagué con mi tarjeta el taxi a la reunión con un cliente y quiero que me reembolsen $18.500. Tengo la boleta.',
     msgs: [['agente2', 'Recibí tu solicitud. ¿Puedes adjuntar la boleta?'], ['maria', 'Listo, ya la envié por correo.']],
     solution: 'Se aprobó el reembolso por $18.500 y quedará en tu próxima liquidación.', fb: [5, 5, 'Muy rápido, gracias.'] },
-  { by: 'maria', topic: 'Rendición de caja chica', type: 'Solicitud de servicio', guidance: 'Texto (no resolvió)', end: 'Abierto', agoH: 26,
+  { by: 'maria', topic: 'Rendición de caja chica', prio: 'Baja', type: 'Solicitud de servicio', guidance: 'Texto (no resolvió)', end: 'Abierto', agoH: 26,
     desc: 'No me queda claro si puedo rendir un gasto sin la boleta original. Necesito que alguien me confirme el procedimiento.' },
-  { by: 'ana', topic: 'Solicitud de vacaciones', type: 'Solicitud de servicio', guidance: 'Guía (no resolvió)', end: 'Cerrado', agent: 'agente2', agoH: 120, resolveH: 26, closeH: 4,
+  { by: 'ana', topic: 'Solicitud de vacaciones', prio: 'Baja', type: 'Solicitud de servicio', guidance: 'Guía (no resolvió)', end: 'Cerrado', agent: 'agente2', agoH: 120, resolveH: 26, closeH: 4,
     desc: 'Quiero tomar vacaciones del 22 al 30 de diciembre, pero el portal no me deja seleccionar esas fechas.',
     msgs: [['agente2', 'Revisé tu saldo y las fechas están disponibles. Las habilito desde mi lado.']],
     solution: 'Se habilitaron las fechas en el portal. Ya puedes ingresar la solicitud del 22 al 30 de diciembre.', fb: [4, 5, ''] },
@@ -54,7 +54,7 @@ const TICKETS = [
     desc: 'Tuve un accidente en la oficina y necesito dejar registrada la licencia y avisar a mi jefatura hoy mismo.',
     msgs: [['agente2', 'Ana, ya registré el accidente. Te explico cómo presentar la licencia.']],
     solution: 'Se registró el accidente laboral y se notificó a tu jefatura. Presenta la licencia en Recursos Humanos dentro de 48 horas.' },
-  { by: 'pedro', topic: 'Restablecer contraseña de correo', type: 'Incidencia', guidance: 'Guía (no resolvió)', end: 'Cerrado', agent: 'agente1', agoH: 96, resolveH: 3, closeH: 1,
+  { by: 'pedro', topic: 'Restablecer contraseña de correo', prio: 'Alta', type: 'Incidencia', guidance: 'Guía (no resolvió)', end: 'Cerrado', agent: 'agente1', agoH: 96, resolveH: 3, closeH: 1,
     desc: 'Seguí la guía, pero no me llega el enlace de recuperación a mi correo alternativo.',
     msgs: [['agente1', 'Verifiqué tu cuenta: el correo alternativo estaba mal escrito. Ya lo corregí.']],
     solution: 'Se corrigió el correo alternativo y se envió un nuevo enlace de recuperación.', fb: [4, 3, 'Resuelto, pero tardó en responder.'] },
@@ -67,13 +67,13 @@ const TICKETS = [
     solution: 'El técnico limpió los filtros y cambió el condensador. El equipo ya enfría con normalidad.', fb: [3, 4, 'Funciona bien ahora.'] },
   { by: 'ana', topic: 'Fuga de agua o falla eléctrica', type: 'Incidencia', guidance: 'Sin orientación (tema crítico)', end: 'Abierto', agoH: 5,
     desc: 'Hay agua cayendo desde el cielo falso del pasillo del primer piso, cerca de los enchufes.' },
-  { by: 'maria', topic: 'Solicitud de material gráfico', type: 'Solicitud de servicio', guidance: 'Guía (no resolvió)', end: 'Resuelto', agent: 'agente2', agoH: 48, resolveH: 8,
+  { by: 'maria', topic: 'Solicitud de material gráfico', prio: 'Baja', type: 'Solicitud de servicio', guidance: 'Guía (no resolvió)', end: 'Resuelto', agent: 'agente2', agoH: 48, resolveH: 8,
     desc: 'Necesito un afiche para la campaña de fin de año con el nuevo logo.',
     msgs: [['agente2', 'Ya tengo el brief. Te comparto una primera propuesta mañana.']],
     solution: 'Se entregó el afiche en PDF e imagen. Revisa la versión final y confirma si estás conforme.' },
-  { by: 'pedro', topic: 'Uso de logo y manual de marca', type: 'Solicitud de servicio', guidance: 'PDF (no resolvió)', end: 'Cancelado', agoH: 70,
+  { by: 'pedro', topic: 'Uso de logo y manual de marca', prio: 'Baja', type: 'Solicitud de servicio', guidance: 'PDF (no resolvió)', end: 'Cancelado', agoH: 70,
     desc: 'Necesito una versión del logo en fondo oscuro que no aparece en el manual de marca.' },
-  { by: 'ana', topic: null, dept: 'Marketing', type: 'Solicitud de servicio', guidance: 'Mi problema no aparece', end: 'Abierto', agent: 'agente2', agoH: 12,
+  { by: 'ana', topic: null, dept: 'Marketing', prio: 'Alta', type: 'Solicitud de servicio', guidance: 'Mi problema no aparece', end: 'Abierto', agent: 'agente2', agoH: 12,
     desc: 'Quiero pedir fotos del equipo para la sección «Quiénes somos» del sitio web, pero no encuentro el tema.' },
 ];
 
@@ -106,7 +106,7 @@ for (const t of TICKETS) {
   const tp = t.topic ? topics[t.topic] : null;
   const created = await call(U[t.by].token, 'POST', '/tickets', {
     topicId: tp ? tp.id : null, departmentId: tp ? tp.dept : dept[t.dept], guidanceReceived: t.guidance,
-    description: t.desc, requestType: t.type, priority: tp?.critical ? 'Crítica' : 'Normal',
+    description: t.desc, requestType: t.type, priority: tp?.critical ? 'Crítica' : (t.prio || 'Media'),
   });
   t.id = created.id;
   const act = (who, action, body) => call(U[who].token, 'POST', `/tickets/${t.id}/${action}`, body);

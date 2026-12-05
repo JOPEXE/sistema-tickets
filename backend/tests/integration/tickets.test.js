@@ -14,15 +14,15 @@ describeDb('Integración: creación y consulta de tickets (RF06–RF10)', () => 
     const res = await createTicket(api, s.maria, { topicId: finanzasTopic, guidanceReceived: 'Guía de reembolso' });
     expect(res.status).toBe(201);
     expect(res.body.code).toMatch(/^TCK-\d{4}$/);
-    expect(res.body).toMatchObject({ status: 'Abierto', priority: 'Normal', topic: 'Reembolso de gastos', department: 'Finanzas', agent: 'Sin asignar' });
+    expect(res.body).toMatchObject({ status: 'Abierto', priority: 'Media', topic: 'Reembolso de gastos', department: 'Finanzas', agent: 'Sin asignar' });
     const h = await pool.query('SELECT from_status, to_status, changed_by FROM ticket_history WHERE ticket_id = $1', [res.body.id]);
     expect(h.rows).toEqual([{ from_status: null, to_status: 'Abierto', changed_by: s.maria.user.id }]);
     const i = await pool.query('SELECT result, topic_id FROM interactions WHERE ticket_id = $1', [res.body.id]);
     expect(i.rows).toEqual([{ result: 'derivada', topic_id: finanzasTopic }]);
   });
 
-  test('un tema crítico fuerza prioridad Crítica aunque se envíe Normal', async () => {
-    const res = await createTicket(api, s.pedro, { topicId: redTopic, priority: 'Normal' });
+  test('un tema crítico fuerza prioridad Crítica aunque se envíe Baja', async () => {
+    const res = await createTicket(api, s.pedro, { topicId: redTopic, priority: 'Baja' });
     expect(res.status).toBe(201);
     expect(res.body.priority).toBe('Crítica');
     expect(res.body.department).toBe('TI');
@@ -72,7 +72,8 @@ describeDb('Integración: creación y consulta de tickets (RF06–RF10)', () => 
       ['descripción vacía', { description: '   ' }],
       ['descripción muy larga', { description: 'a'.repeat(2001) }],
       ['tipo inválido', { requestType: 'Otro' }],
-      ['prioridad inválida', { priority: 'Alta' }],
+      ['prioridad inválida', { priority: 'Urgente' }],
+      ['prioridad antigua «Normal»', { priority: 'Normal' }],
       ['tema inexistente', { topicId: 99999 }],
       ['área inexistente', { topicId: null, departmentId: 99999 }],
       ['área inválida', { topicId: null, departmentId: 'x' }],
@@ -136,9 +137,23 @@ describeDb('Integración: creación y consulta de tickets (RF06–RF10)', () => 
       const res = await api.get('/api/tickets?status=Abierto').set(s.admin.auth);
       expect(res.status).toBe(200);
       const prios = res.body.map(t => t.priority);
-      const firstNormal = prios.indexOf('Normal');
-      expect(firstNormal).toBeGreaterThan(0);
-      expect(prios.slice(firstNormal)).not.toContain('Crítica');
+      const firstNoCritica = prios.findIndex(p => p !== 'Crítica');
+      expect(firstNoCritica).toBeGreaterThan(0);
+      expect(prios.slice(firstNoCritica)).not.toContain('Crítica');
+    });
+
+    test('acepta las 4 prioridades y el listado sigue el orden Crítica > Alta > Media > Baja', async () => {
+      for (const priority of ['Baja', 'Media', 'Alta']) {
+        const res = await createTicket(api, s.maria, { topicId: finanzasTopic, priority });
+        expect(res.status).toBe(201);
+        expect(res.body.priority).toBe(priority);
+      }
+      await createTicket(api, s.pedro, { topicId: redTopic });
+      const rank = { 'Crítica': 4, Alta: 3, Media: 2, Baja: 1 };
+      const res = await api.get('/api/tickets').set(s.admin.auth);
+      const ranks = res.body.map(t => rank[t.priority]);
+      expect(new Set(res.body.map(t => t.priority))).toEqual(new Set(['Crítica', 'Alta', 'Media', 'Baja']));
+      expect(ranks).toEqual([...ranks].sort((a, b) => b - a));
     });
 
     test('filtros: estado inválido 400, unassigned y departamento', async () => {

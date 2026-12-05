@@ -41,7 +41,7 @@ export async function createTicket(api, session, body = {}, key) {
   if (key) req.set('Idempotency-Key', key);
   return req.send({
     topicId: null, departmentId: 1, description: 'Descripción de prueba ' + (++seq),
-    requestType: 'Incidencia', priority: 'Normal', ...body,
+    requestType: 'Incidencia', priority: 'Media', ...body,
   });
 }
 
