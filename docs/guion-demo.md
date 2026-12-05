@@ -45,15 +45,15 @@ Entra como **María Soto**. Llegas a **Nueva consulta**. El departamento propio,
 
 ## 2. Administrador: asignar (2 min)
 Entra como **admin@demo.cl**. Llegas a **Tickets**.
-1. Los críticos salen primero y TCK-0013 está arriba, «Sin asignar».
-2. Prueba los botones **Sin asignar** y **Críticos**, y la lista «Todos los departamentos».
+1. Los críticos salen primero, y dentro de ellos los más antiguos. Por eso TCK-0005, TCK-0001 y TCK-0009 ya están arriba, y TCK-0013 aparece después con ellos, «Sin asignar» y «Abierto» hace un momento.
+2. Presiona **Críticos** y luego **Sin asignar** para mostrar los filtros (con «Sin asignar» quedan TCK-0009 y TCK-0013, entre otros). También está la lista «Todos los departamentos».
 3. En TCK-0013 elige **Carlos Muñoz · TI** en «Elige un agente» y presiona **Asignar**. Cierra sesión.
 
 ## 3. Agente: atender (2 min)
 Entra como **agente1@demo.cl**. Llegas a **Mis tickets**: solo ve los suyos y arriba tiene sus contadores.
 1. Abre TCK-0013. Presiona **Comenzar atención** (pasa a En proceso).
 2. En **Mensajes** escribe «Estoy revisando el switch del segundo piso» y **Enviar**.
-3. En **Adjuntos** presiona **Adjuntar archivo** y sube `captura.png`. Luego intenta `notas.txt` y muestra que lo rechaza.
+3. En **Adjuntos** presiona **Adjuntar archivo** y sube `captura.png`. Luego intenta `notas.txt` (en el cuadro de selección cambia el filtro a «Todos los archivos») y muestra que lo rechaza.
 4. **Marcar como resuelto**: sin escribir nada no deja continuar. Escribe «Se reinició el switch y se restableció el servicio» y **Guardar y marcar como resuelto**.
 5. Muestra el **Historial** a la derecha: cada cambio con fecha, hora y responsable. Cierra sesión.
 
