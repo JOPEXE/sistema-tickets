@@ -8,7 +8,7 @@ if (!process.env.JWT_SECRET) console.warn('JWT_SECRET no definido: se usa una cl
 export function requireAuth(req, res, next) {
   try {
     const token = (req.headers.authorization || '').replace(/^Bearer /, '');
-    req.user = jwt.verify(token, SECRET);
+    req.user = jwt.verify(token, SECRET, { algorithms: ['HS256'] });
     next();
   } catch {
     res.status(401).json({ error: 'Sesión inválida o expirada' });
