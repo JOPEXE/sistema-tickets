@@ -94,8 +94,9 @@ Si el respaldo choca con los datos iniciales, hay que restaurar sobre una base c
 El equipo hizo estas pruebas durante el desarrollo de cada etapa:
 - **API con curl**: login válido e inválido, acceso con distintos roles a rutas protegidas (403 esperado), creación de tickets con y sin `Idempotency-Key`, transiciones de estado permitidas y no permitidas, resolver sin solución, subida de adjuntos válidos e inválidos (formato, tamaño y firma), descarga por usuarios sin permiso, valoración repetida e indicadores.
 - **Navegador (QA manual)** de los 7 flujos principales: inicio de sesión por rol, asistente con respuesta resuelta, derivación y creación de ticket, asignación por el administrador, atención del agente hasta Resuelto, confirmación y valoración del solicitante, e indicadores. También se revisó la vista en celular.
+- **Pruebas automatizadas (Jest + Supertest)**: 153 pruebas en `backend/tests/` (33 unitarias del flujo de estados y 120 de integración de la API contra una base PostgreSQL de prueba), todas aprobadas. Cómo ejecutarlas y resultados en [pruebas-automatizadas.md](pruebas-automatizadas.md).
 
-El detalle de casos está en [plan-de-pruebas.md](plan-de-pruebas.md). No hay pruebas automatizadas en el repositorio.
+El detalle de los casos manuales está en [plan-de-pruebas.md](plan-de-pruebas.md).
 
 ## 7. Limitaciones conocidas y mejoras futuras
 Limitaciones del MVP (lo que `CLAUDE.md` deja fuera de alcance):
@@ -107,6 +108,6 @@ Limitaciones del MVP (lo que `CLAUDE.md` deja fuera de alcance):
 - No hay auditoría ampliada: solo el historial de estados y asignaciones.
 - La asignación de agentes es manual.
 
-Otras limitaciones: el sitio se sirve por HTTP en `localhost` (para producción haría falta HTTPS), y no hay pruebas automatizadas.
+Otras limitaciones: el sitio se sirve por HTTP en `localhost` (para producción haría falta HTTPS), y el frontend no tiene pruebas automatizadas (se prueba a mano).
 
-Mejoras futuras: administración de usuarios y catálogo, notificaciones por correo, asignación automática según departamento, rechazo de solución con reapertura, más reportes y pruebas automatizadas.
+Mejoras futuras: administración de usuarios y catálogo, notificaciones por correo, asignación automática según departamento, rechazo de solución con reapertura, más reportes, pruebas automatizadas del frontend y ejecución automática de las pruebas en cada pull request.
