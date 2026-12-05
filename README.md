@@ -48,6 +48,15 @@ Todas usan la contraseña `Demo1234`.
 | pedro@demo.cl | Pedro Rojas | solicitante | TI |
 | ana@demo.cl | Ana Pérez | solicitante | Recursos Humanos |
 
+## Pruebas
+El backend tiene pruebas automatizadas (Jest + Supertest) en `backend/tests/`. Las unitarias corren sin base de datos:
+```bash
+cd backend
+npm install
+npm test
+```
+Para correr también las de integración hace falta una base PostgreSQL desechable y la variable `TEST_DATABASE_URL` (sin ella se omiten). Detalles y resultados en [docs/pruebas-automatizadas.md](docs/pruebas-automatizadas.md).
+
 ## Reiniciar los datos
 Para borrar la base de datos y los adjuntos y volver al estado inicial:
 ```powershell
@@ -143,6 +152,7 @@ Abierto ──> En proceso ──> Resuelto ──> Cerrado
 - [Manual de usuario](docs/manual-usuario.md)
 - [Manual técnico](docs/manual-tecnico.md)
 - [Plan de pruebas](docs/plan-de-pruebas.md)
+- [Pruebas automatizadas](docs/pruebas-automatizadas.md)
 
 ## Pull requests del proyecto
 | Etapa | Rama | Contenido |
