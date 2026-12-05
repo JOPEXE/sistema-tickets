@@ -11,8 +11,12 @@ import agentRoutes from './routes/agents.js';
 import resourceRoutes from './routes/resources.js';
 
 const app = express();
-app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true }));
+app.disable('x-powered-by');
+app.set('trust proxy', 1); // detrás de nginx: req.ip es la IP real del cliente
+// Sin CORS por defecto: el navegador usa el mismo origen a través de nginx. Solo se habilita si se define CORS_ORIGIN.
+if (process.env.CORS_ORIGIN) app.use(cors({ origin: process.env.CORS_ORIGIN.split(',') }));
 app.use(express.json({ limit: '10kb' }));
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRoutes);
@@ -32,5 +36,6 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'Error interno del servidor' });
 });
+
 
 export default app;

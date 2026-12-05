@@ -42,3 +42,31 @@ Además de las pruebas manuales anteriores, el backend tiene pruebas automatizad
 | `integration/metrics.test.js` | RF17 | CP21 |
 
 RF04 (botones del asistente) solo se prueba a mano (CP05), igual que CP03 y CP22.
+
+## Verificación por API (4 de diciembre de 2026)
+Para dejar evidencia de lo que se puede comprobar sin navegador, estos casos se ejecutaron contra la API real (`http://localhost:8080`, con los datos de demostración): **21 comprobaciones aprobadas y ninguna con falla**. Lo que depende de la pantalla queda como pendiente en el navegador. La tabla de arriba no se modificó y los casos que dependen del navegador no se repitieron en esta verificación.
+
+| ID | Comprobado por API | Resultado | Pendiente en navegador |
+|---|---|---|---|
+| CP01 | Login responde 200 con rol solicitante y token | Aprobado | Que llegue a «Nueva consulta» |
+| CP02 | Contraseña incorrecta responde 401 «Correo o contraseña incorrectos», sin token | Aprobado | – |
+| CP03 | Las 6 cuentas tienen el rol correcto | Aprobado | Menú visible de cada rol |
+| CP04 | Con sesión de solicitante, `GET /api/metrics` y `GET /api/tickets` responden 403 | Aprobado | Redirección al abrir `/admin/tickets` |
+| CP05 | El catálogo trae 5 departamentos con categorías y María pertenece a Finanzas | Aprobado | Departamento destacado y botones Volver, Inicio y Cancelar |
+| CP06 | «Sí» responde 201, la guía trae 4 pasos, las consultas resueltas suben en 1 y no se crea ticket | Aprobado | Mostrar la guía en pantalla |
+| CP07 | Ticket creado con código TCK-XXXX, historial inicial «Abierto» e interacción derivada registrada | Aprobado | – |
+| CP08 | Un ticket sin tema se crea (201) como «Mi problema no aparece» | Aprobado | Que el asistente vaya directo al formulario |
+| CP09 | Un tema crítico enviado con prioridad Normal queda en Crítica | Aprobado | Que se salte la guía |
+| CP10 | La consulta de duplicados devuelve el ticket abierto del mismo tema y deja crear el segundo (201) | Aprobado | Aviso «Posible duplicado» en pantalla |
+| CP11 | Pedro ve solo sus 4 tickets; abrir uno de María responde 403 | Aprobado | – |
+| CP12 | Los críticos van primero; asignar a `agente1` responde 200 y María ve al responsable | Aprobado | – |
+| CP13 | Abierto → En proceso → Resuelto; el historial guarda responsable y fecha de cada cambio | Aprobado | – |
+| CP14 | Salto de estado 409; solución vacía 400; agente no asignado 403; confirmar sin estar Resuelto 409 | Aprobado | – |
+| CP15 | 3 mensajes en orden, con autor y fecha | Aprobado | – |
+| CP16 | png, jpg y pdf se suben (201) y se descargan idénticos y con su nombre original | Aprobado | Descarga con el botón |
+| CP17 | `.exe`, archivo de más de 5 MB y png falso responden 400 y no se guardan | Aprobado | – |
+| CP18 | Usuario ajeno responde 403 y sin sesión 401 | Aprobado | – |
+| CP19 | Cancelar un Abierto lo deja Cancelado; cancelar uno En proceso responde 409; confirmar uno Resuelto lo deja Cerrado | Aprobado | – |
+| CP20 | Valorar antes de cerrar 409; valorar un ticket Cerrado 201; repetir 409; puntaje fuera de rango 400 | Aprobado | Pantalla de valoración |
+| CP21 | 5 departamentos y total, con autogestión, tickets por estado, tiempo promedio y valoraciones | Aprobado | Pantalla de Indicadores |
+| CP22 | No aplica por API | – | Vista de celular |

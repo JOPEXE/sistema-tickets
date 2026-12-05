@@ -89,3 +89,4 @@ Menú: **Tickets** e **Indicadores**.
 | Formato no permitido. Solo se aceptan archivos png, jpg o pdf | El archivo no es png, jpg o pdf, o su contenido no coincide con su extensión. |
 | El archivo supera el máximo de 5 MB | Usa un archivo más liviano. |
 | Escribe la solución para marcar el ticket como resuelto | Falta el texto de la solución. |
+| Demasiados intentos. Intenta de nuevo en unos minutos | Hubo 8 intentos fallidos de inicio de sesión desde tu equipo. Espera 15 minutos o pide reiniciar el backend. |

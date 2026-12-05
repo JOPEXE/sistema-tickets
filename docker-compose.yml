@@ -23,6 +23,10 @@ services:
       PORT: "3000"
     volumes:
       - uploads:/app/uploads
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       db:
         condition: service_healthy
@@ -32,6 +36,8 @@ services:
     build: ./frontend
     ports:
       - "8080:80"
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - backend
     restart: unless-stopped
