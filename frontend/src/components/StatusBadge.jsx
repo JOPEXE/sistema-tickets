@@ -16,6 +16,9 @@ export function ago(d) {
 export function StatusBadge({ status }) {
   return <span className={'inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (COLORS[status] || 'bg-slate-100')}>{status}</span>;
 }
+const PRIORITY_COLORS = {
+  Baja: 'bg-slate-100 text-slate-600', Media: 'bg-sky-100 text-sky-700', Alta: 'bg-orange-100 text-orange-700', Crítica: 'bg-red-100 text-red-700',
+};
 export function PriorityBadge({ priority }) {
-  return <span className={'inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (priority === 'Crítica' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600')}>{priority}</span>;
+  return <span className={'inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (PRIORITY_COLORS[priority] || 'bg-slate-100 text-slate-600')}>{priority}</span>;
 }
