@@ -2,7 +2,7 @@
 
 Sistema web de autogestión y tickets de soporte para trabajadores internos de una PYME. El trabajador consulta primero un asistente con respuestas, guías y PDF. Si no le sirve, el asistente lo deriva y se crea un ticket que un agente atiende hasta cerrarlo. El administrador asigna los tickets y revisa indicadores.
 
-Proyecto de especialidad AIEP (Joaquín Nahuelpi y Joaquín Peña). Demostración: 16 de diciembre de 2026. El alcance completo está en `CLAUDE.md`.
+Proyecto de especialidad AIEP (Joaquín Nahuelpi y Joaquín Peña). Demostración: 14 de diciembre de 2026. El alcance completo está en `CLAUDE.md`.
 
 ## Funciones
 - **Solicitante:** asistente de autogestión por departamento (texto, guía paso a paso o PDF); si no resuelve la duda, lo deriva y crea un ticket. Puede seguir sus tickets, escribir mensajes, adjuntar archivos, confirmar la solución y valorar la atención.

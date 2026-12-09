@@ -4,7 +4,7 @@ Duración: unos 10 a 12 minutos. Recorre los tres roles con un mismo ticket, de 
 
 Los datos que ya existen (12 tickets y 10 consultas resueltas) son **datos de demostración**, creados con `scripts/seed-demo.mjs`. Dilo al principio: así Indicadores no está vacío y el tiempo promedio es creíble.
 
-## Preparación (el día anterior, 15 de diciembre)
+## Preparación (el día anterior, 13 de diciembre)
 1. Abrir Docker Desktop y esperar a que diga «running».
 2. Desde la carpeta del proyecto:
    ```powershell
@@ -20,7 +20,7 @@ Los datos que ya existen (12 tickets y 10 consultas resueltas) son **datos de de
 5. Dejar listos en el escritorio un `captura.png` (menos de 5 MB) y un `notas.txt`, para mostrar un adjunto válido y uno rechazado.
 6. Abrir `http://localhost:8080` en Chrome o Edge, con ventanas emergentes permitidas para ese sitio (el PDF del asistente se abre en una pestaña nueva).
 
-El 16 solo hace falta abrir Docker, esperar a que levante y abrir el navegador. **No** repitas `down -v` ese día: borraría los datos de demostración.
+El 14 solo hace falta abrir Docker, esperar a que levante y abrir el navegador. **No** repitas `down -v` ese día: borraría los datos de demostración.
 
 Cuentas (contraseña `Demo1234`): `maria@demo.cl` (solicitante, Finanzas), `admin@demo.cl` (administrador), `agente1@demo.cl` (Carlos Muñoz, TI).
 

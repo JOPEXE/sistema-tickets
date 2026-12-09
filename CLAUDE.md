@@ -1,6 +1,6 @@
 # SistemaDeSoporte – MVP
 
-Proyecto de especialidad AIEP (Joaquín Nahuelpi y Joaquín Peña). Sistema web de autogestión y tickets de soporte para trabajadores internos de una PYME. Demostración: 16 de diciembre de 2026.
+Proyecto de especialidad AIEP (Joaquín Nahuelpi y Joaquín Peña). Sistema web de autogestión y tickets de soporte para trabajadores internos de una PYME. Demostración: 14 de diciembre de 2026.
 
 ## Punto de partida
 Se parte del prototipo existente (Chat, Panel, Log; login por usuario; 4 departamentos). Se reutiliza lo que sirve y se adapta a este documento.
