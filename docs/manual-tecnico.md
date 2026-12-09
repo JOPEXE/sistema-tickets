@@ -59,6 +59,7 @@ Las restricciones `CHECK` limitan los valores de rol, estado, prioridad, tipo de
   - Solo png, jpg y pdf: se revisa la extensión, el tipo MIME y además los primeros bytes del archivo (firma), así un archivo renombrado se rechaza.
   - Se guardan con un nombre aleatorio (UUID) en el volumen `uploads`.
   - No se sirven como archivos estáticos: la descarga pasa por Express (`/api/attachments/:id/download`), que verifica que el usuario participe del ticket.
+  - Se eliminan con `DELETE /api/tickets/:id/attachments/:attId`: solo quien subió el archivo, mientras el ticket no esté Cerrado ni Cancelado. Se borra la fila y el archivo del volumen.
 - **PDF de los temas**: se sirven por `/api/resources/:file` solo con sesión iniciada y solo si el archivo existe en `backend/resources`.
 - **Transacciones**: crear el ticket, su primer registro de historial y la interacción que lo originó se guardan en una sola transacción (BEGIN/COMMIT/ROLLBACK). Los cambios de estado y la asignación también usan transacción con bloqueo de la fila (`FOR UPDATE`).
 - **Idempotencia**: el formulario envía una cabecera `Idempotency-Key`. Si el envío se repite (doble clic o reintento), el backend devuelve el ticket ya creado en lugar de duplicarlo.
@@ -94,7 +95,7 @@ Si el respaldo choca con los datos iniciales, hay que restaurar sobre una base c
 El equipo hizo estas pruebas durante el desarrollo de cada etapa:
 - **API con curl**: login válido e inválido, acceso con distintos roles a rutas protegidas (403 esperado), creación de tickets con y sin `Idempotency-Key`, transiciones de estado permitidas y no permitidas, resolver sin solución, subida de adjuntos válidos e inválidos (formato, tamaño y firma), descarga por usuarios sin permiso, valoración repetida e indicadores.
 - **Navegador (QA manual)** de los 7 flujos principales: inicio de sesión por rol, asistente con respuesta resuelta, derivación y creación de ticket, asignación por el administrador, atención del agente hasta Resuelto, confirmación y valoración del solicitante, e indicadores. También se revisó la vista en celular.
-- **Pruebas automatizadas (Jest + Supertest)**: 153 pruebas en `backend/tests/` (33 unitarias del flujo de estados y 120 de integración de la API contra una base PostgreSQL de prueba), todas aprobadas. Cómo ejecutarlas y resultados en [pruebas-automatizadas.md](pruebas-automatizadas.md).
+- **Pruebas automatizadas (Jest + Supertest)**: 161 pruebas en `backend/tests/` (33 unitarias del flujo de estados y 128 de integración de la API contra una base PostgreSQL de prueba), todas aprobadas. Cómo ejecutarlas y resultados en [pruebas-automatizadas.md](pruebas-automatizadas.md).
 
 El detalle de los casos manuales está en [plan-de-pruebas.md](plan-de-pruebas.md).
 

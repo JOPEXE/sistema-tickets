@@ -122,6 +122,7 @@ Todas las rutas van bajo `/api` y, salvo las públicas, exigen el token JWT en `
 | POST | `/api/tickets/:id/messages` | solicitante dueño o agente asignado | RF12 |
 | GET | `/api/tickets/:id/attachments` | solicitante dueño, agente asignado o administrador | RF13 |
 | POST | `/api/tickets/:id/attachments` | solicitante dueño o agente asignado | RF13 |
+| DELETE | `/api/tickets/:id/attachments/:attId` | quien subió el archivo (solicitante dueño o agente asignado) | RF13 |
 | GET | `/api/attachments/:id/download` | solicitante dueño, agente asignado o administrador | RF13 |
 | POST | `/api/tickets/:id/feedback` | solicitante dueño | RF16 |
 | GET | `/api/metrics` | administrador | RF17 |
@@ -139,7 +140,7 @@ Todas las rutas van bajo `/api` y, salvo las públicas, exigen el token JWT en `
 - [x] RF10 Listado del administrador y asignación manual de agente
 - [x] RF11 Mis tickets del agente y avance según el flujo
 - [x] RF12 Mensajes dentro del ticket
-- [x] RF13 Adjuntos png, jpg o pdf de hasta 5 MB
+- [x] RF13 Adjuntos png, jpg o pdf de hasta 5 MB, que quien los subió puede eliminar
 - [x] RF14 Confirmar la solución o cancelar el ticket
 - [x] RF15 Historial de cambios de estado
 - [x] RF16 Valoración opcional de 1 a 5

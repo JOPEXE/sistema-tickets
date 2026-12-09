@@ -58,7 +58,7 @@ Cada cambio de estado se guarda en el historial con la fecha, la hora y el usuar
 | RF10 | El administrador ve todos los tickets, ordenados por prioridad con los críticos primero, y asigna un agente a mano. El solicitante ve quién lo atiende. | Administrador |
 | RF11 | El agente ve solo sus tickets asignados y los avanza según el flujo fijo. Debe escribir la solución para marcarlos Resuelto. | Agente |
 | RF12 | El solicitante y el agente intercambian mensajes dentro del ticket. | Solicitante, agente |
-| RF13 | Se pueden adjuntar capturas o documentos al ticket (png, jpg o pdf, hasta 5 MB). Solo los participantes los pueden ver. | Solicitante, agente |
+| RF13 | Se pueden adjuntar capturas o documentos al ticket (png, jpg o pdf, hasta 5 MB). Solo los participantes los pueden ver. Quien subió un archivo puede eliminarlo mientras el ticket no esté Cerrado ni Cancelado. | Solicitante, agente |
 | RF14 | El solicitante confirma la solución (Resuelto → Cerrado) o cancela el ticket mientras está Abierto. | Solicitante |
 | RF15 | Se guarda el historial de cada cambio de estado, con fecha, hora y responsable. | Sistema |
 | RF16 | Al cerrar el ticket, el solicitante puede valorar el asistente y la atención de 1 a 5. Es opcional. | Solicitante |

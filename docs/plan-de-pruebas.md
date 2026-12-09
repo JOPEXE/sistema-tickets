@@ -22,6 +22,7 @@ Pruebas funcionales del MVP, hechas por el equipo durante el desarrollo, con la 
 | CP16 | RF13 | Adjuntar un png, un jpg y un pdf menores a 5 MB y descargarlos | Se suben y descargan con el nombre original | Aprobado |
 | CP17 | RF13 | Subir un .exe, un archivo de más de 5 MB y un .png falso (texto renombrado) | Los tres se rechazan con mensaje de error y no se guardan | Aprobado |
 | CP18 | RF13 | Descargar un adjunto con un usuario que no participa del ticket | Responde 403 | Aprobado |
+| CP23 | RF13 | Eliminar un adjunto propio con **Eliminar**; luego, con el agente, abrir el mismo ticket | Pide confirmación y el archivo desaparece; el agente ve **Descargar** pero no **Eliminar** en archivos ajenos | Aprobado |
 | CP19 | RF14 | Cancelar un ticket Abierto; en otro, confirmar la solución de uno Resuelto | Quedan en Cancelado y Cerrado respectivamente; un ticket En proceso no se puede cancelar | Aprobado |
 | CP20 | RF16 | Valorar un ticket Cerrado con 1 a 5 estrellas y un comentario; repetir | Se guarda la valoración; el segundo intento se rechaza | Aprobado |
 | CP21 | RF17 | Entrar a Indicadores como administrador | Muestra % autogestión, tickets por estado, tiempo promedio y valoración, por departamento y total | Aprobado |

@@ -44,7 +44,8 @@ Si tu problema no está en la lista, elige **Mi problema no aparece** (en catego
 1. Dentro del ticket, en **Mensajes**, escribe en «Escribe un mensaje» y presiona **Enviar**.
 2. En **Adjuntos** presiona **Adjuntar archivo** y elige un archivo png, jpg o pdf de hasta 5 MB. Si el formato o el tamaño no sirven, aparece un mensaje de error.
 3. Para bajar un archivo, presiona **Descargar**.
-4. Solo el solicitante y el agente del ticket pueden escribir y adjuntar, y solo mientras el ticket no esté Cerrado ni Cancelado.
+4. Si subiste un archivo por error, presiona **Eliminar** a su lado y confirma. Solo puedes eliminar los archivos que subiste tú, y no se puede deshacer.
+5. Solo el solicitante y el agente del ticket pueden escribir, adjuntar y eliminar sus adjuntos, y solo mientras el ticket no esté Cerrado ni Cancelado.
 
 ### Cancelar un ticket
 1. Solo se puede cuando el estado es **Abierto**.

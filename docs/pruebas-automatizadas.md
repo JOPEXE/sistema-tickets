@@ -39,21 +39,21 @@ Los adjuntos de las pruebas se guardan en una carpeta temporal (`UPLOAD_DIR`) qu
 Scripts: `npm test` (todo), `npm run test:unit` y `npm run test:integration`.
 
 ## Resultados (ejecución real)
-Node 22, PostgreSQL 16, Jest 30. Con `TEST_DATABASE_URL`:
+Node 20, PostgreSQL 16, Jest 30 (9 de diciembre de 2026). Con `TEST_DATABASE_URL`:
 
 | Suite | Pruebas | Resultado |
 |---|---|---|
 | `unit/ticketState.test.js` | 33 | 33 aprobadas |
 | `integration/auth.test.js` | 20 | 20 aprobadas |
 | `integration/assistant.test.js` | 9 | 9 aprobadas |
-| `integration/tickets.test.js` | 24 | 24 aprobadas |
+| `integration/tickets.test.js` | 26 | 26 aprobadas |
 | `integration/flow.test.js` | 24 | 24 aprobadas |
 | `integration/messages.test.js` | 11 | 11 aprobadas |
-| `integration/attachments.test.js` | 21 | 21 aprobadas |
+| `integration/attachments.test.js` | 27 | 27 aprobadas |
 | `integration/metrics.test.js` | 11 | 11 aprobadas |
-| **Total** | **153** | **153 aprobadas, 0 fallidas, 0 omitidas (≈ 7 s)** |
+| **Total** | **161** | **161 aprobadas, 0 fallidas, 0 omitidas (≈ 12 s)** |
 
-Sin `TEST_DATABASE_URL`: 33 aprobadas (unitarias) y 120 omitidas (integración), 0 fallidas.
+Sin `TEST_DATABASE_URL`: 33 aprobadas (unitarias) y 128 omitidas (integración), 0 fallidas.
 
 ## Qué no se prueba de forma automática
 - El frontend (se prueba a mano según el plan de pruebas: CP03 menú, CP05 botones del asistente, CP22 vista móvil).
