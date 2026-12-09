@@ -178,7 +178,8 @@ r.get('/:id', wrap(async (req, res) => {
     `SELECT m.id, m.body, m.created_at AS "createdAt", u.name AS author, u.role AS "authorRole"
      FROM ticket_messages m JOIN users u ON u.id = m.author_id WHERE m.ticket_id = $1 ORDER BY m.created_at, m.id`, [id]);
   const at = await pool.query(
-    `SELECT a.id, a.original_name AS name, a.mime_type AS "mimeType", a.size_bytes AS size, a.created_at AS "createdAt", u.name AS "uploadedBy"
+    `SELECT a.id, a.original_name AS name, a.mime_type AS "mimeType", a.size_bytes AS size, a.created_at AS "createdAt", u.name AS "uploadedBy",
+       a.uploaded_by AS "uploadedById"
      FROM ticket_attachments a JOIN users u ON u.id = a.uploaded_by WHERE a.ticket_id = $1 ORDER BY a.id`, [id]);
   const f = await pool.query('SELECT bot_score AS "botScore", agent_score AS "agentScore", comment, created_at AS "createdAt" FROM feedback WHERE ticket_id = $1', [id]);
   const actions = allowedActions(t, { id: uid, role }, !!f.rows[0]);

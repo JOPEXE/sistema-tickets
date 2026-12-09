@@ -142,10 +142,47 @@ describeDb('Integración: adjuntos (RF13)', () => {
     });
   });
 
-  test('un ticket cerrado ya no admite adjuntos (409)', async () => {
+  describe('eliminar un adjunto', () => {
+    let attId;
+    const del = (who, att = attId, ticket = id) => api.delete(`/api/tickets/${ticket}/attachments/${att}`).set(s[who].auth);
+    beforeAll(async () => { attId = (await upload('pedro', PNG, 'equivocado.png', 'image/png')).body.id; });
+
+    test('el detalle indica quién subió cada archivo', async () => {
+      const d = await api.get('/api/tickets/' + id).set(s.pedro.auth);
+      expect(d.body.attachments.find(a => a.id === attId).uploadedById).toBe(s.pedro.user.id);
+    });
+
+    test.each(['agente1', 'admin', 'maria'])('%s no puede eliminar un archivo que no subió (403)', async who => {
+      const files = filesOnDisk(), n = await rows();
+      expect((await del(who)).status).toBe(403);
+      expect(await rows()).toBe(n);
+      expect(filesOnDisk()).toBe(files);
+    });
+
+    test('un id inexistente o inválido responde 404', async () => {
+      expect((await del('pedro', 999999)).status).toBe(404);
+      expect((await del('pedro', 'abc')).status).toBe(404);
+    });
+
+    test('quien lo subió lo elimina: se borra de la base y del disco', async () => {
+      const files = filesOnDisk(), n = await rows();
+      const res = await del('pedro');
+      expect(res.status).toBe(200);
+      expect(await rows()).toBe(n - 1);
+      expect(filesOnDisk()).toBe(files - 1);
+      const list = await api.get(`/api/tickets/${id}/attachments`).set(s.pedro.auth);
+      expect(list.body.map(a => a.name)).not.toContain('equivocado.png');
+      expect((await api.get(`/api/attachments/${attId}/download`).set(s.pedro.auth)).status).toBe(404);
+      expect((await del('pedro')).status).toBe(404);
+    });
+  });
+
+  test('un ticket cerrado ya no admite adjuntos ni eliminarlos (409)', async () => {
     await api.post(`/api/tickets/${id}/start`).set(s.agente1.auth);
     await api.post(`/api/tickets/${id}/resolve`).set(s.agente1.auth).send({ solution: 'ok' });
     await api.post(`/api/tickets/${id}/confirm`).set(s.pedro.auth);
     expect((await upload('pedro', PNG, 'tarde.png', 'image/png')).status).toBe(409);
+    const own = (await pool.query('SELECT id FROM ticket_attachments WHERE ticket_id = $1 AND uploaded_by = $2 LIMIT 1', [id, s.pedro.user.id])).rows[0].id;
+    expect((await api.delete(`/api/tickets/${id}/attachments/${own}`).set(s.pedro.auth)).status).toBe(409);
   });
 });

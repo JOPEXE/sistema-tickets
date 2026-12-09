@@ -65,7 +65,8 @@ const upload = multer({
 }).single('file');
 
 const ATT_SQL = `SELECT a.id, a.original_name AS name, a.mime_type AS "mimeType", a.size_bytes AS size,
-  a.created_at AS "createdAt", u.name AS "uploadedBy" FROM ticket_attachments a JOIN users u ON u.id = a.uploaded_by`;
+  a.created_at AS "createdAt", u.name AS "uploadedBy", a.uploaded_by AS "uploadedById"
+  FROM ticket_attachments a JOIN users u ON u.id = a.uploaded_by`;
 
 ticketExtras.get('/:id/attachments', wrap(async (req, res) => {
   const t = await access(req);
@@ -94,6 +95,20 @@ ticketExtras.post('/:id/attachments', wrap(async (req, res, next) => { req.ticke
       res.status(201).json((await pool.query(ATT_SQL + ' WHERE a.id = $1', [rows[0].id])).rows[0]);
     } catch (e) { fs.unlink(f.path, () => {}); throw e; }
   }));
+
+// Quien subió el archivo puede eliminarlo mientras el ticket no esté cerrado ni cancelado
+ticketExtras.delete('/:id/attachments/:attId', wrap(async (req, res) => {
+  const t = await access(req, { write: true });
+  const attId = Number(req.params.attId);
+  const a = Number.isInteger(attId)
+    ? (await pool.query('SELECT * FROM ticket_attachments WHERE id = $1 AND ticket_id = $2', [attId, t.id])).rows[0] : null;
+  if (!a) throw new HttpError(404, 'Archivo no encontrado');
+  if (a.uploaded_by !== req.user.id) throw new HttpError(403, 'Solo quien subió el archivo puede eliminarlo');
+  await pool.query('DELETE FROM ticket_attachments WHERE id = $1', [a.id]);
+  await pool.query('UPDATE tickets SET updated_at = now() WHERE id = $1', [t.id]);
+  fs.unlink(path.join(UPLOAD_DIR, path.basename(a.stored_name)), () => {});
+  res.json({ ok: true });
+}));
 
 attachmentRoutes.get('/:id/download', wrap(async (req, res) => {
   const id = Number(req.params.id);

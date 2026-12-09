@@ -179,6 +179,7 @@ function Mensajes({ t, can, reload }) {
 
 // RF13
 function Adjuntos({ t, can, reload }) {
+  const { user } = useAuth();
   const input = useRef(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -192,6 +193,12 @@ function Adjuntos({ t, can, reload }) {
     catch (x) { setErr(x.message); } finally { setBusy(false); }
   };
   const download = a => downloadProtected(`/attachments/${a.id}/download`, a.name).catch(x => setErr(x.message));
+  const remove = async a => {
+    if (!window.confirm(`¿Eliminar «${a.name}»? Esta acción no se puede deshacer.`)) return;
+    setErr(''); setBusy(true);
+    try { await api(`/tickets/${t.id}/attachments/${a.id}`, { method: 'DELETE' }); await reload(); }
+    catch (x) { setErr(x.message); } finally { setBusy(false); }
+  };
   return (
     <div className="card space-y-3">
       <h2 className="font-bold">Adjuntos</h2>
@@ -200,7 +207,12 @@ function Adjuntos({ t, can, reload }) {
         {t.attachments.map(a => (
           <li key={a.id} className="flex items-center justify-between gap-3 py-2 text-sm">
             <div className="min-w-0"><div className="truncate font-medium">{a.name}</div><div className="text-xs text-slate-500">{kb(a.size)} · {a.uploadedBy} · {fmtDate(a.createdAt)}</div></div>
-            <button className="btn-sec !px-3 !py-1 text-sm" onClick={() => download(a)}>Descargar</button>
+            <div className="flex shrink-0 gap-2">
+              <button className="btn-sec !px-3 !py-1 text-sm" onClick={() => download(a)}>Descargar</button>
+              {can('attach') && a.uploadedById === user.id && (
+                <button className="btn-sec !px-3 !py-1 text-sm !text-red-700" disabled={busy} onClick={() => remove(a)} aria-label={`Eliminar ${a.name}`}>Eliminar</button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
