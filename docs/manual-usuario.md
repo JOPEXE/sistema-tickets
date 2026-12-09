@@ -32,7 +32,7 @@ Si tu problema no está en la lista, elige **Mi problema no aparece** (en catego
 1. En «Derivar a atención humana» revisa el Área, el Tema y la Orientación recibida.
 2. Si ya tienes un ticket abierto del mismo tema, aparece el aviso «Posible duplicado». Puedes crear uno nuevo igualmente.
 3. Escribe el problema en **Describe tu problema** (máximo 2000 caracteres).
-4. Elige el **Tipo de solicitud** (Incidencia o Solicitud de servicio) y la **Prioridad** (Normal o Crítica). En los temas críticos la prioridad queda fija en Crítica.
+4. Elige el **Tipo de solicitud** (Incidencia o Solicitud de servicio) y la **Prioridad** (Baja, Media, Alta o Crítica). En los temas críticos la prioridad queda fija en Crítica.
 5. Presiona **Crear ticket**. Recién ahí se muestra el código, por ejemplo «Ticket creado: TCK-0001».
 6. Con **Ver mis tickets** vas al listado, o con **Nueva consulta** empiezas otra.
 
@@ -56,7 +56,7 @@ Si tu problema no está en la lista, elige **Mi problema no aparece** (en catego
 3. Presiona **Enviar valoración**, o **Omitir** si no quieres valorar. La valoración se puede enviar una sola vez.
 
 ## Agente
-Menú: **Mis tickets**. Solo ves los tickets que el administrador te asignó, con los críticos primero.
+Menú: **Mis tickets**. Solo ves los tickets que el administrador te asignó, ordenados por prioridad (Crítica, Alta, Media y Baja).
 
 1. Entra a **Mis tickets** y abre un ticket. Revisa la descripción, los mensajes y los adjuntos.
 2. Si está **Abierto**, presiona **Comenzar atención**. Pasa a **En proceso**.
@@ -69,7 +69,7 @@ Menú: **Mis tickets**. Solo ves los tickets que el administrador te asignó, co
 Menú: **Tickets** e **Indicadores**.
 
 ### Asignar tickets
-1. Entra a **Tickets**. Verás todos los tickets, los críticos primero y luego los más antiguos.
+1. Entra a **Tickets**. Verás todos los tickets ordenados por prioridad (los críticos primero, luego Alta, Media y Baja) y, dentro de cada nivel, los más antiguos primero.
 2. Filtra con los botones **Todos**, **Sin asignar** y **Críticos**, o con la lista «Todos los departamentos».
 3. En el ticket que quieras, elige un agente en **Elige un agente** y presiona **Asignar**. El solicitante verá el nombre del agente como responsable.
 4. Puedes cambiar el agente mientras el ticket no esté Cerrado ni Cancelado.

@@ -52,10 +52,10 @@ Cada cambio de estado se guarda en el historial con la fecha, la hora y el usuar
 | RF04 | En cada paso del asistente hay botones Volver, Inicio y Cancelar. Cancelar termina la consulta sin crear ticket ni guardar nada. | Solicitante |
 | RF05 | El asistente entrega la respuesta, la guía paso a paso o el PDF del tema y pregunta «¿Se resolvió tu consulta?». Si la respuesta es Sí, se registra la interacción como resuelta. | Solicitante |
 | RF06 | Se deriva a atención humana si la respuesta es No, si el usuario elige «Mi problema no aparece» o si el tema es crítico. Un tema crítico se deriva directo, sin pasar por la guía. | Solicitante |
-| RF07 | Se crea el ticket con área, tema, orientación recibida, descripción, tipo de solicitud (Incidencia o Solicitud de servicio) y prioridad (Normal o Crítica). El código (ej. TCK-0001) se muestra solo después de guardar el ticket. | Solicitante |
+| RF07 | Se crea el ticket con área, tema, orientación recibida, descripción, tipo de solicitud (Incidencia o Solicitud de servicio) y prioridad (Baja, Media, Alta o Crítica). El código (ej. TCK-0001) se muestra solo después de guardar el ticket. | Solicitante |
 | RF08 | Si el solicitante ya tiene un ticket abierto del mismo tema, se le avisa, pero puede crear uno nuevo igual. | Solicitante |
 | RF09 | Mis tickets muestra solo los tickets propios, con código, tema, estado, prioridad y responsable. | Solicitante |
-| RF10 | El administrador ve todos los tickets, con los críticos primero, y asigna un agente a mano. El solicitante ve quién lo atiende. | Administrador |
+| RF10 | El administrador ve todos los tickets, ordenados por prioridad con los críticos primero, y asigna un agente a mano. El solicitante ve quién lo atiende. | Administrador |
 | RF11 | El agente ve solo sus tickets asignados y los avanza según el flujo fijo. Debe escribir la solución para marcarlos Resuelto. | Agente |
 | RF12 | El solicitante y el agente intercambian mensajes dentro del ticket. | Solicitante, agente |
 | RF13 | Se pueden adjuntar capturas o documentos al ticket (png, jpg o pdf, hasta 5 MB). Solo los participantes los pueden ver. | Solicitante, agente |

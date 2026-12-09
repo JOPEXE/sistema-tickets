@@ -5,7 +5,9 @@ import { FINAL, HttpError, allowedActions, loadTicket, transition } from '../ser
 
 const r = Router();
 const TYPES = ['Incidencia', 'Solicitud de servicio'];
-const PRIORITIES = ['Normal', 'Crítica'];
+const PRIORITIES = ['Baja', 'Media', 'Alta', 'Crítica'];
+// Orden de atención: Crítica primero, luego Alta, Media y Baja
+const PRIORITY_RANK = "CASE t.priority WHEN 'Crítica' THEN 4 WHEN 'Alta' THEN 3 WHEN 'Media' THEN 2 ELSE 1 END";
 const bad = (res, msg) => res.status(400).json({ error: msg });
 
 const LIST_SQL = `SELECT t.id, t.code, t.status, t.priority, t.created_at AS "createdAt",
@@ -85,9 +87,9 @@ r.post('/', requireRole('solicitante'), wrap(async (req, res) => {
 }));
 
 const STATUSES = ['Abierto', 'En proceso', 'Resuelto', 'Cerrado', 'Cancelado'];
-const ORDER = "ORDER BY (t.priority = 'Crítica') DESC, t.created_at ASC, t.id ASC";
+const ORDER = `ORDER BY ${PRIORITY_RANK} DESC, t.created_at ASC, t.id ASC`;
 
-// RF10: el administrador ve todos los tickets (críticos primero, luego los más antiguos)
+// RF10: el administrador ve todos los tickets (por prioridad, críticos primero, y luego los más antiguos)
 r.get('/', requireRole('administrador'), wrap(async (req, res) => {
   const where = [], args = [];
   if (req.query.status) {
@@ -119,7 +121,7 @@ r.get('/assigned', requireRole('agente'), wrap(async (req, res) => {
        f.agent_score AS "agentScore"
      FROM tickets t JOIN departments d ON d.id = t.department_id LEFT JOIN topics tp ON tp.id = t.topic_id
      LEFT JOIN feedback f ON f.ticket_id = t.id
-     WHERE t.agent_id = $1 ORDER BY (t.priority = 'Crítica') DESC, t.updated_at DESC, t.id DESC`, [req.user.id]);
+     WHERE t.agent_id = $1 ORDER BY ${PRIORITY_RANK} DESC, t.updated_at DESC, t.id DESC`, [req.user.id]);
   res.json(rows);
 }));
 

@@ -56,7 +56,7 @@ Para dejar evidencia de lo que se puede comprobar sin navegador, estos casos se 
 | CP06 | «Sí» responde 201, la guía trae 4 pasos, las consultas resueltas suben en 1 y no se crea ticket | Aprobado | Mostrar la guía en pantalla |
 | CP07 | Ticket creado con código TCK-XXXX, historial inicial «Abierto» e interacción derivada registrada | Aprobado | – |
 | CP08 | Un ticket sin tema se crea (201) como «Mi problema no aparece» | Aprobado | Que el asistente vaya directo al formulario |
-| CP09 | Un tema crítico enviado con prioridad Normal queda en Crítica | Aprobado | Que se salte la guía |
+| CP09 | Un tema crítico enviado con prioridad Normal (valor del MVP original, hoy Baja, Media o Alta) queda en Crítica | Aprobado | Que se salte la guía |
 | CP10 | La consulta de duplicados devuelve el ticket abierto del mismo tema y deja crear el segundo (201) | Aprobado | Aviso «Posible duplicado» en pantalla |
 | CP11 | Pedro ve solo sus 4 tickets; abrir uno de María responde 403 | Aprobado | – |
 | CP12 | Los críticos van primero; asignar a `agente1` responde 200 y María ve al responsable | Aprobado | – |
