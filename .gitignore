@@ -4,3 +4,4 @@ dist
 uploads
 *.log
 .claude/settings.local.json
+demo-archivos

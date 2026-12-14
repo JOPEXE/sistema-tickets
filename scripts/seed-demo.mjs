@@ -152,6 +152,10 @@ sql.push(
   `UPDATE feedback f SET created_at = t.closed_at + interval '10 minutes' FROM tickets t WHERE t.id = f.ticket_id;`,
   `UPDATE interactions i SET created_at = t.created_at FROM tickets t WHERE t.id = i.ticket_id;`,
   `UPDATE interactions SET created_at = now() - (id % 6) * interval '1 day' - (id % 5) * interval '1 hour' WHERE ticket_id IS NULL;`,
+  // RF01: cuenta desactivada para mostrar que no puede iniciar sesión (no hay pantalla de usuarios en el MVP)
+  `INSERT INTO users(name, email, password_hash, role, department_id, is_active)
+   SELECT 'Luis Vera', 'luis@demo.cl', password_hash, 'solicitante', (SELECT id FROM departments WHERE name = 'Marketing'), false
+   FROM users WHERE email = 'maria@demo.cl' ON CONFLICT (email) DO NOTHING;`,
   `UPDATE tickets t SET updated_at = GREATEST(t.created_at, t.resolved_at, t.closed_at,
      (SELECT max(created_at) FROM ticket_history WHERE ticket_id = t.id),
      (SELECT max(created_at) FROM ticket_messages WHERE ticket_id = t.id));`,
@@ -166,3 +170,4 @@ const m = (await call(U.admin.token, 'GET', '/metrics')).total;
 console.log(`\nListo. ${TICKETS.length} tickets y ${RESUELTAS.length} consultas resueltas.`);
 console.log(`Autogestión ${m.selfServicePct} % · tiempo promedio de resolución ${m.avgResolutionHours} h · valoración asistente ${m.avgBotScore} / agente ${m.avgAgentScore}`);
 console.log('Tickets por estado:', Object.entries(m.tickets).map(([k, v]) => `${k} ${v}`).join(', '));
+console.log('Cuenta desactivada para la demo: luis@demo.cl (Demo1234). Límites: node scripts/demo-limites.mjs');
