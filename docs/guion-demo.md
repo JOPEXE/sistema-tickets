@@ -1,6 +1,6 @@
 # Guion de la demostración
 
-Duración: unos 10 a 12 minutos. Recorre los tres roles con un mismo ticket, de principio a fin, y termina en Indicadores y en la vista de celular.
+Duración: unos 12 a 14 minutos. Recorre los tres roles con un mismo ticket, de principio a fin, termina en Indicadores y en la vista de celular, y cierra mostrando los **límites**: lo que el sistema no deja hacer.
 
 Los datos que ya existen (12 tickets y 10 consultas resueltas) son **datos de demostración**, creados con `scripts/seed-demo.mjs`. Dilo al principio: así Indicadores no está vacío y el tiempo promedio es creíble.
 
@@ -17,7 +17,11 @@ Los datos que ya existen (12 tickets y 10 consultas resueltas) son **datos de de
    node scripts/seed-demo.mjs
    ```
    El script se niega a correr si la base ya tiene datos. Si hiciste un ensayo completo, repite los pasos 2 a 4.
-5. Dejar listos en el escritorio un `captura.png` (menos de 5 MB) y un `notas.txt`, para mostrar un adjunto válido y uno rechazado.
+5. Generar los archivos de prueba y comprobar los límites (no cambia ningún dato, se puede repetir):
+   ```powershell
+   node scripts/demo-limites.mjs --archivos
+   ```
+   Debe terminar con «36 de 36 intentos rechazados» y «no se guardó nada». Deja en `demo-archivos/`: `captura.png` (válido), `notas.txt` (formato no permitido), `falso.png` (texto renombrado a .png) y `grande.pdf` (5,5 MB). Cópialos al escritorio.
 6. Abrir `http://localhost:8080` en Chrome o Edge, con ventanas emergentes permitidas para ese sitio (el PDF del asistente se abre en una pestaña nueva).
 
 El 14 solo hace falta abrir Docker, esperar a que levante y abrir el navegador. **No** repitas `down -v` ese día: borraría los datos de demostración.
@@ -53,7 +57,7 @@ Entra como **admin@demo.cl**. Llegas a **Tickets**.
 Entra como **agente1@demo.cl**. Llegas a **Mis tickets**: solo ve los suyos y arriba tiene sus contadores.
 1. Abre TCK-0013. Presiona **Comenzar atención** (pasa a En proceso).
 2. En **Mensajes** escribe «Estoy revisando el switch del segundo piso» y **Enviar**.
-3. En **Adjuntos** presiona **Adjuntar archivo** y sube `captura.png`. Luego intenta `notas.txt` (en el cuadro de selección cambia el filtro a «Todos los archivos») y muestra que lo rechaza.
+3. En **Adjuntos** presiona **Adjuntar archivo** y sube `captura.png`. Luego intenta `grande.pdf` («supera el máximo de 5 MB») y `falso.png` («Formato no permitido»: el backend revisa el contenido, no solo la extensión).
 4. **Marcar como resuelto**: sin escribir nada no deja continuar. Escribe «Se reinició el switch y se restableció el servicio» y **Guardar y marcar como resuelto**.
 5. Muestra el **Historial** a la derecha: cada cambio con fecha, hora y responsable. Cierra sesión.
 
@@ -70,6 +74,31 @@ Entra como **admin@demo.cl** y abre **Indicadores**.
 3. Señala el efecto de lo que acabas de hacer: la consulta resuelta del paso 1a y el ticket recién cerrado ya cuentan.
 4. **Celular:** F12 → icono de dispositivo → elige un teléfono. Abre el menú con el botón **Menú**; el listado pasa a tarjetas.
 
+## 6. Límites (2 min)
+Lo que el sistema **no** deja hacer. Primero en la interfaz, en vivo:
+1. **Cuenta desactivada (RF01):** en el login, `luis@demo.cl` con `Demo1234` → «Correo o contraseña incorrectos». La cuenta existe, pero está desactivada.
+2. **Flujo fijo (RF14):** como **María**, abre TCK-0001 (En proceso): no aparece **Cancelar ticket**, porque solo se cancela mientras está Abierto. En TCK-0003 (Abierto) sí aparece.
+3. **Ticket cerrado:** en TCK-0002 (Cerrado) ya no se pueden escribir mensajes ni adjuntar, y la valoración aparece como ya enviada.
+4. **Adjuntos (RF13):** en TCK-0001 María ve el botón **Eliminar** junto a su `captura-pantalla.png`. Como **agente2@demo.cl** (Camila), en el mismo ticket, ese archivo no se puede eliminar: solo lo borra quien lo subió.
+
+Luego, para mostrar que no basta con ocultar botones, en una terminal:
+```powershell
+node scripts/demo-limites.mjs
+```
+Intenta por la API, saltándose la interfaz, 36 acciones prohibidas: solicitante pidiendo Indicadores, agente abriendo un ticket de otra área, saltos de estado, resolver sin solución, adjuntos inválidos, valorar dos veces o con 7 estrellas, etc. Cada línea muestra el código y el mensaje del backend. Termina comparando tickets e indicadores: quedaron exactamente igual.
+
+| Límite | Dónde se ve |
+|---|---|
+| Contraseña incorrecta o cuenta desactivada | Login (`luis@demo.cl`) |
+| Cada rol solo ve su menú y sus tickets | Interfaz y script |
+| Solo `Abierto → En proceso → Resuelto → Cerrado` y `Abierto → Cancelado` | Botones del detalle y script |
+| Resuelto exige la solución | Paso 3.4 y script |
+| Adjuntos: solo png/jpg/pdf, contenido real y máximo 5 MB | Paso 3.3 y script |
+| Borrar adjunto: solo quien lo subió y con el ticket abierto | Paso 6.4 y script |
+| Ticket Cerrado o Cancelado: sin mensajes ni adjuntos | Paso 6.3 y script |
+| Valoración de 1 a 5, una sola vez y solo con el ticket Cerrado | Paso 4.2 y script |
+| Descripción obligatoria, hasta 2000 caracteres | Script |
+
 ## Cierre (1 min): seguridad
 - Permisos por rol verificados en el backend, no solo ocultando botones.
 - Adjuntos validados por formato, contenido real y tamaño, y entregados solo a quienes participan en el ticket.
@@ -84,5 +113,6 @@ Entra como **admin@demo.cl** y abre **Indicadores**.
 | El PDF del asistente no se abre | Permite las ventanas emergentes de `localhost:8080`. |
 | El código del ticket no es TCK-0013 | Hubo tickets de ensayo. No importa: usa el código que muestre. |
 | Los datos quedaron mezclados por ensayos | `docker compose down -v`, `docker compose up -d --build` y `node scripts/seed-demo.mjs`. |
+| `demo-limites.mjs` dice «Faltan los datos de demostración» | Corre antes `node scripts/seed-demo.mjs`. Si hubo ensayos que cerraron TCK-0001 o TCK-0007, reinicia la base como en la fila anterior. |
 
 Plan B: un video corto del recorrido completo, grabado antes, para mostrarlo si Docker o el navegador fallan.
